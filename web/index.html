@@ -84,6 +84,8 @@ const dt=s=>new Date(s).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",ho
 const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 const prod=i=>D.produtos.find(p=>p.id===i);
 const cli=i=>D.clientes.find(c=>c.id===i);
+function imprimir(){if(window.Android)Android.imprimir();else window.print()}
+function abrir(u){if(window.Android)Android.abrir(u);else window.open(u,"_blank")}
 function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2600)}
 function saldo(cid){let s=0;for(const v of D.vendas)if(v.cliente===cid&&!v.cancelada&&v.pag==="Fiado")s+=v.total;for(const p of D.pagamentos)if(p.cliente===cid)s-=p.valor;return s}
 const totalItens=v=>v.itens.reduce((s,i)=>s+i.qtd*i.preco,0);
@@ -151,8 +153,8 @@ function recibo(vid){const v=D.vendas.find(x=>x.id===vid),c=v.cliente&&cli(v.cli
   <div class="list" style="margin-top:10px">${v.itens.map(i=>`<div><div class="grow">${i.qtd}x ${esc(i.nome)}</div><span class="num">${R(i.qtd*i.preco)}</span></div>`).join("")}</div>
   ${v.desconto?`<div class="row"><div class="grow">Desconto</div><span class="num">-${R(v.desconto)}</span></div>`:""}
   <div class="row" style="margin-top:6px"><div class="grow"><b>Total</b></div><b class="num tot">${R(v.total)}</b></div><div class="mut">Pagamento: ${v.pag}${c?" · Cliente: "+esc(c.nome):""}</div>${v.cancelada?'<p class="tag bad">VENDA CANCELADA</p>':""}</div>
-  <div class="row noprint" style="margin-top:16px;justify-content:flex-end">${v.cancelada?"":`<button class="btn bad" onclick="cancelarVenda(${v.id})">Cancelar venda</button>`}<button class="btn sec" onclick="window.print()">Imprimir</button><button class="btn sec" onclick="zap(${v.id})">WhatsApp</button><button class="btn" onclick="$('#dlg').close()">Fechar</button></div>`;d.showModal()}
-function zap(vid){const v=D.vendas.find(x=>x.id===vid),c=v.cliente&&cli(v.cliente);const tel=c&&c.tel?"55"+c.tel.replace(/\D/g,"").replace(/^55/,""):"";window.open(`https://wa.me/${tel}?text=${encodeURIComponent(textoRecibo(v))}`,"_blank")}
+  <div class="row noprint" style="margin-top:16px;justify-content:flex-end">${v.cancelada?"":`<button class="btn bad" onclick="cancelarVenda(${v.id})">Cancelar venda</button>`}<button class="btn sec" onclick="imprimir()">Imprimir</button><button class="btn sec" onclick="zap(${v.id})">WhatsApp</button><button class="btn" onclick="$('#dlg').close()">Fechar</button></div>`;d.showModal()}
+function zap(vid){const v=D.vendas.find(x=>x.id===vid),c=v.cliente&&cli(v.cliente);const tel=c&&c.tel?"55"+c.tel.replace(/\D/g,"").replace(/^55/,""):"";abrir(`https://wa.me/${tel}?text=${encodeURIComponent(textoRecibo(v))}`)}
 function cancelarVenda(vid){if(!confirma("Cancelar esta venda? O estoque volta."))return;const v=D.vendas.find(x=>x.id===vid);v.cancelada=true;for(const i of v.itens){const p=prod(i.pid);if(p)p.estoque+=i.qtd}salvar();$("#dlg").close();toast("Venda cancelada");render()}
 
 // ---------- PRODUTOS ----------
@@ -188,7 +190,7 @@ function verCliente(cid){const c=cli(cid),s=saldo(cid),vs=D.vendas.filter(v=>v.c
   <h2 style="margin-top:14px">Compras</h2><div class="list">${vs.length?vs.slice(0,20).map(v=>`<div><div class="grow">Nº ${v.id} · ${dt(v.data)}<div class="mut">${v.pag}${v.cancelada?" · cancelada":""}</div></div><span class="num">${R(v.total)}</span></div>`).join(""):'<div class="mut">Nenhuma compra.</div>'}</div>`;d.showModal()}
 function editarCliente(cid){const c=cli(cid),x={...c};dialogo(formCliente(x)+`<button type="button" class="btn bad" style="margin-top:10px" onclick="excluirCliente(${cid})">Excluir cliente</button>`,f=>{if(lerCliente(f,x)===false)return false;Object.assign(c,x);salvar();render()})}
 function excluirCliente(cid){if(saldo(cid)>0)return toast("Cliente tem saldo em aberto");if(!confirma("Excluir cliente?"))return;D.clientes=D.clientes.filter(c=>c.id!==cid);salvar();$("#dlg").close();render()}
-function cobrar(cid){const c=cli(cid),s=saldo(cid);const msg=s>0?`Olá ${c.nome.split(" ")[0]}! Tudo bem? Passando para lembrar do seu saldo de ${R(s)} na ${D.loja.nome}. Qualquer dúvida estou à disposição 💕`:`Olá ${c.nome.split(" ")[0]}! `;window.open(`https://wa.me/55${c.tel.replace(/\D/g,"").replace(/^55/,"")}?text=${encodeURIComponent(msg)}`,"_blank")}
+function cobrar(cid){const c=cli(cid),s=saldo(cid);const msg=s>0?`Olá ${c.nome.split(" ")[0]}! Tudo bem? Passando para lembrar do seu saldo de ${R(s)} na ${D.loja.nome}. Qualquer dúvida estou à disposição 💕`:`Olá ${c.nome.split(" ")[0]}! `;abrir(`https://wa.me/55${c.tel.replace(/\D/g,"").replace(/^55/,"")}?text=${encodeURIComponent(msg)}`)}
 function receber(cid){const s=saldo(cid);dialogo(`<h2>Receber de ${esc(cli(cid).nome)}</h2><div class="mut">Em aberto: ${R(s)}</div><label>Valor recebido</label><input name="v" inputmode="decimal" value="${dinp(s)}"><label>Forma</label><select name="f"><option>Dinheiro</option><option>Pix</option><option>Débito</option><option>Crédito</option></select>`,f=>{const v=cent(f.get("v"));if(v<=0||v>s){toast("Valor inválido");return false}D.pagamentos.push({id:id(),cliente:cid,valor:v,forma:f.get("f"),data:new Date().toISOString()});salvar();toast("Pagamento de "+R(v)+" registrado");render()})}
 
 // ---------- A RECEBER ----------
@@ -215,7 +217,7 @@ T.relatorios=()=>{const agora=new Date(),ini={hoje:hoje(),semana:new Date(agora-
   <div class="card"><h2>Mais vendidos</h2><div class="list">${top.map(([k,x])=>`<div><div class="grow">${esc(k)}</div><span class="mut">${x.q} un</span><span class="num">${R(x.v)}</span></div>`).join("")||'<div class="mut">Sem vendas no período.</div>'}</div></div>
   <div class="card"><h2>Estoque</h2><div class="mut">Valor em estoque (a custo): ${R(est)}</div>${repor.length?`<div class="list">${repor.map(p=>`<div><div class="grow">${esc(p.nome)} ${esc(p.tamanho||"")}</div><span style="color:var(--bad)">${p.estoque} un</span></div>`).join("")}</div>`:'<div class="mut">Nenhum produto para repor.</div>'}</div>
   <button class="btn sec" onclick="csv()">Exportar vendas (planilha CSV)</button>`};
-function baixar(nome,txt,tipo){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:tipo}));a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function baixar(nome,txt,tipo){if(window.Android){Android.salvar(nome,txt,tipo);return}const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:tipo}));a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 function csv(){const l=[["Nº","Data","Cliente","Pagamento","Itens","Desconto","Total","Cancelada"]];for(const v of D.vendas)l.push([v.id,new Date(v.data).toLocaleString("pt-BR"),cli(v.cliente)?.nome||"",v.pag,v.itens.map(i=>i.qtd+"x "+i.nome).join(" | "),dinp(v.desconto),dinp(v.total),v.cancelada?"sim":""]);
   baixar("vendas-"+hoje()+".csv","﻿"+l.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(";")).join("\n"),"text/csv")}
 
