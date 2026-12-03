@@ -138,7 +138,7 @@ function finalizar(){
   const sub=carrinho.reduce((s,i)=>s+i.qtd*i.preco,0);
   if(vDesc>sub)return toast("Desconto maior que o total");
   if(vPag==="Fiado"&&!vCli)return toast("Para vender fiado, escolha o cliente");
-  const v={id:id(),data:new Date().toISOString(),itens:carrinho.map(i=>({...i})),cliente:vCli,pag:vPag,desconto:vDesc,total:sub-vDesc};
+  D.nv=(D.nv||0)+1;const v={id:D.nv,data:new Date().toISOString(),itens:carrinho.map(i=>({...i})),cliente:vCli,pag:vPag,desconto:vDesc,total:sub-vDesc};
   for(const i of v.itens){const p=prod(i.pid);if(p)p.estoque-=i.qtd}
   D.vendas.push(v);salvar();carrinho=[];vCli=null;vPag="Dinheiro";vDesc=0;
   toast("Venda nº "+v.id+" registrada!");T.venda();recibo(v.id);
