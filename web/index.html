@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gestão Natália</title>
+<meta name="theme-color" content="#9d3b5c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Natália">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+:root{--bg:#faf7f5;--card:#fff;--tx:#2a2226;--mut:#7a6d73;--ln:#ece4e7;--pri:#9d3b5c;--pri2:#f6e7ec;--ok:#2f7d4f;--bad:#b3362f;--warn:#a8670a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17131a;--card:#221c25;--tx:#f1eaef;--mut:#a597a0;--ln:#352c38;--pri:#e07a9c;--pri2:#3a2430;--ok:#5fc08a;--bad:#ef7a72;--warn:#e6a64a}}
+:root[data-theme="dark"]{--bg:#17131a;--card:#221c25;--tx:#f1eaef;--mut:#a597a0;--ln:#352c38;--pri:#e07a9c;--pri2:#3a2430;--ok:#5fc08a;--bad:#ef7a72;--warn:#e6a64a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 16px 8px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--ln)}
+header h1{font-size:19px;margin:0;flex:1}
+main{max-width:900px;margin:0 auto;padding:14px 16px}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--ln);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav button{flex:1;background:none;border:0;color:var(--mut);padding:8px 2px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+nav button b{font-size:21px;font-weight:400}
+nav button.on{color:var(--pri);font-weight:600}
+@media(min-width:900px){body{padding:0 0 0 210px}nav{top:0;right:auto;width:210px;flex-direction:column;border-top:0;border-right:1px solid var(--ln);padding-top:70px}nav button{flex:0;flex-direction:row;font-size:15px;gap:10px;padding:12px 20px;justify-content:flex-start}}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+input,select,textarea{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--ln);border-radius:10px;background:var(--card);color:var(--tx)}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+.btn{font:inherit;border:0;border-radius:10px;padding:11px 16px;background:var(--pri);color:#fff;font-weight:600;cursor:pointer}
+.btn.sec{background:var(--pri2);color:var(--pri)}
+.btn.ghost{background:none;color:var(--pri);padding:8px}
+.btn.bad{background:none;color:var(--bad)}
+.btn.big{width:100%;padding:15px;font-size:17px}
+.list>div{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--ln)}
+.list>div:last-child{border:0}
+.mut{color:var(--mut);font-size:13px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:12px}
+.kpi span{font-size:12px;color:var(--mut)}.kpi b{display:block;font-size:21px;margin-top:2px}
+.tag{font-size:12px;padding:2px 8px;border-radius:20px;background:var(--pri2);color:var(--pri)}
+.tag.bad{background:transparent;color:var(--bad);border:1px solid var(--bad)}
+.tot{font-size:26px;font-weight:700}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:20px;padding:8px 13px;font:inherit;font-size:14px;cursor:pointer}
+.chips button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.sug{border:1px solid var(--ln);border-radius:10px;margin-top:4px;background:var(--card);max-height:260px;overflow:auto}
+.sug div{padding:10px 12px;border-bottom:1px solid var(--ln);cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+.sug div:hover{background:var(--pri2)}
+dialog{border:0;border-radius:16px;padding:18px;width:min(520px,calc(100% - 24px));background:var(--card);color:var(--tx);max-height:90vh}
+dialog::backdrop{background:#0007}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom));background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:20;max-width:90%}
+.empty{text-align:center;color:var(--mut);padding:26px 8px}
+h2{font-size:17px;margin:4px 0 10px}
+.qty{display:flex;align-items:center;gap:4px}.qty button{width:32px;height:32px;border-radius:8px;border:1px solid var(--ln);background:var(--card);color:var(--tx);font-size:18px}
+@media print{header,nav,.noprint{display:none!important}body{padding:0}}
+</style>
+</head>
+<body>
+<header><h1 id="titulo">Natália Modas</h1><button class="btn ghost" id="tema" title="Tema">◐</button></header>
+<main id="app"></main>
+<nav id="nav"></nav>
+<dialog id="dlg"></dialog>
+<script>
+"use strict";
+// ---------- dados ----------
+const KEY="natalia-dados-v1";
+const vazio=()=>({produtos:[],clientes:[],vendas:[],pagamentos:[],seq:1,loja:{nome:"Natália Modas",tel:"",end:""}});
+let D;
+try{D=JSON.parse(localStorage.getItem(KEY))||vazio()}catch(e){D=vazio()}
+function salvar(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast("Não foi possível salvar neste navegador. Faça backup!")}}
+const id=()=>D.seq++;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const R=c=>(c/100).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const cent=v=>{v=String(v||"").replace(/[^\d,.-]/g,"");if(v.includes(","))v=v.replace(/\./g,"").replace(",",".");return Math.round((parseFloat(v)||0)*100)};
+const dinp=c=>c?(c/100).toFixed(2).replace(".",","):"";
+const hoje=()=>new Date().toISOString().slice(0,10);
+const dt=s=>new Date(s).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const prod=i=>D.produtos.find(p=>p.id===i);
+const cli=i=>D.clientes.find(c=>c.id===i);
+function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2600)}
+function saldo(cid){let s=0;for(const v of D.vendas)if(v.cliente===cid&&!v.cancelada&&v.pag==="Fiado")s+=v.total;for(const p of D.pagamentos)if(p.cliente===cid)s-=p.valor;return s}
+const totalItens=v=>v.itens.reduce((s,i)=>s+i.qtd*i.preco,0);
+
+// ---------- tema ----------
+const temas=["auto","light","dark"];let tema="auto";try{tema=localStorage.getItem("natalia-tema")||"auto"}catch(e){}
+function aplicaTema(){if(tema==="auto")document.documentElement.removeAttribute("data-theme");else document.documentElement.dataset.theme=tema}
+aplicaTema();$("#tema").onclick=()=>{tema=temas[(temas.indexOf(tema)+1)%3];try{localStorage.setItem("natalia-tema",tema)}catch(e){}aplicaTema();toast("Tema: "+({auto:"automático",light:"claro",dark:"escuro"})[tema])};
+
+// ---------- navegação ----------
+const telas={venda:["🛍️","Vender"],produtos:["👗","Produtos"],clientes:["👥","Clientes"],receber:["💰","A receber"],relatorios:["📊","Relatórios"],mais:["⚙️","Mais"]};
+let atual="venda";
+function ir(t){atual=t;render()}
+function render(){
+  $("#nav").innerHTML=Object.entries(telas).map(([k,[i,n]])=>`<button class="${k===atual?"on":""}" onclick="ir('${k}')"><b>${i}</b>${n}</button>`).join("");
+  $("#titulo").textContent=telas[atual][1];
+  T[atual]();window.scrollTo(0,0);
+}
+
+// ---------- diálogo ----------
+function dialogo(html,onok){const d=$("#dlg");d.innerHTML=`<form method="dialog">${html}<div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn sec" value="x" formnovalidate>Cancelar</button><button class="btn" value="ok">Salvar</button></div></form>`;
+  d.querySelector("form").onsubmit=e=>{if(e.submitter&&e.submitter.value==="x")return;e.preventDefault();if(onok(new FormData(e.target))!==false)d.close()};d.showModal();const f=d.querySelector("input");if(f)f.focus()}
+function confirma(t){return confirm(t)}
+
+// ---------- VENDA ----------
+let carrinho=[],vCli=null,vPag="Dinheiro",vDesc=0;
+const T={};
+T.venda=()=>{
+  const sub=carrinho.reduce((s,i)=>s+i.qtd*i.preco,0),tot=Math.max(0,sub-vDesc);
+  $("#app").innerHTML=`
+  <div class="card"><input id="busca" placeholder="Digite o produto ou código…" autocomplete="off"><div id="sug"></div></div>
+  <div class="card">${carrinho.length?`<div class="list">${carrinho.map((i,k)=>`<div><div class="grow"><b>${esc(i.nome)}</b><div class="mut">${R(i.preco)} cada</div></div>
+   <div class="qty"><button onclick="qtd(${k},-1)">−</button><span class="num">${i.qtd}</span><button onclick="qtd(${k},1)">+</button></div><b class="num">${R(i.qtd*i.preco)}</b></div>`).join("")}</div>`:`<div class="empty">Carrinho vazio.<br>Busque um produto acima.</div>`}</div>
+  <div class="card">
+   <label>Cliente (opcional)</label><select id="vcli"><option value="">— sem cliente —</option>${D.clientes.slice().sort((a,b)=>a.nome.localeCompare(b.nome)).map(c=>`<option value="${c.id}" ${c.id===vCli?"selected":""}>${esc(c.nome)}</option>`).join("")}</select>
+   <label>Pagamento</label><div class="chips" id="pags">${["Dinheiro","Pix","Débito","Crédito","Fiado"].map(p=>`<button class="${p===vPag?"on":""}" onclick="vPag='${p}';T.venda()">${p}</button>`).join("")}</div>
+   <label>Desconto (R$)</label><input id="vdesc" inputmode="decimal" value="${dinp(vDesc)}" placeholder="0,00">
+   <div class="row" style="margin-top:14px"><div class="grow mut">Subtotal ${R(sub)}${vDesc?` · desconto ${R(vDesc)}`:""}</div><div class="tot num">${R(tot)}</div></div>
+   <button class="btn big" style="margin-top:12px" onclick="finalizar()" ${carrinho.length?"":"disabled"}>Finalizar venda</button>
+  </div>
+  <h2>Últimas vendas</h2><div class="card list">${ultimas()}</div>`;
+  const b=$("#busca");b.oninput=()=>sugerir(b.value);b.onkeydown=e=>{if(e.key==="Enter"){const r=achar(b.value);if(r[0])addCarrinho(r[0].id)}};
+  $("#vcli").onchange=e=>vCli=+e.target.value||null;
+  $("#vdesc").onchange=e=>{vDesc=cent(e.target.value);T.venda()};
+};
+function achar(q){q=norm(q).trim();if(!q)return[];return D.produtos.filter(p=>p.ativo!==false&&(norm(p.nome).includes(q)||norm(p.codigo)===q||norm(p.codigo).startsWith(q))).slice(0,8)}
+function sugerir(q){const r=achar(q);$("#sug").innerHTML=r.length?`<div class="sug">${r.map(p=>`<div onclick="addCarrinho(${p.id})"><span>${esc(p.nome)}${p.tamanho?` <span class="mut">${esc(p.tamanho)}</span>`:""}</span><span class="num">${R(p.preco)} <span class="mut">(${p.estoque} un)</span></span></div>`).join("")}</div>`:(q.trim()?`<div class="mut" style="padding:8px">Nada encontrado. <a href="#" onclick="novoProduto('${esc(q).replace(/'/g,"")}');return false">Cadastrar “${esc(q)}”</a></div>`:"")}
+function addCarrinho(pid){const p=prod(pid);const i=carrinho.find(x=>x.pid===pid);if(i)i.qtd++;else carrinho.push({pid,nome:p.nome+(p.tamanho?" "+p.tamanho:""),preco:p.preco,custo:p.custo||0,qtd:1});
+  if(p.estoque<=(i?i.qtd:1)-1)toast("Atenção: estoque de "+p.nome+" está zerado");T.venda();$("#busca").focus()}
+function qtd(k,d){carrinho[k].qtd+=d;if(carrinho[k].qtd<=0)carrinho.splice(k,1);T.venda()}
+function finalizar(){
+  const sub=carrinho.reduce((s,i)=>s+i.qtd*i.preco,0);
+  if(vDesc>sub)return toast("Desconto maior que o total");
+  if(vPag==="Fiado"&&!vCli)return toast("Para vender fiado, escolha o cliente");
+  const v={id:id(),data:new Date().toISOString(),itens:carrinho.map(i=>({...i})),cliente:vCli,pag:vPag,desconto:vDesc,total:sub-vDesc};
+  for(const i of v.itens){const p=prod(i.pid);if(p)p.estoque-=i.qtd}
+  D.vendas.push(v);salvar();carrinho=[];vCli=null;vPag="Dinheiro";vDesc=0;
+  toast("Venda nº "+v.id+" registrada!");T.venda();recibo(v.id);
+}
+function ultimas(){const l=D.vendas.slice(-8).reverse();return l.length?l.map(v=>`<div onclick="recibo(${v.id})" style="cursor:pointer"><div class="grow"><b>Nº ${v.id}</b> ${v.cliente?esc(cli(v.cliente)?.nome):""}<div class="mut">${dt(v.data)} · ${v.pag}</div></div>${v.cancelada?'<span class="tag bad">cancelada</span>':""}<b class="num">${R(v.total)}</b></div>`).join(""):'<div class="empty">Nenhuma venda ainda.</div>'}
+function textoRecibo(v){const c=v.cliente&&cli(v.cliente);return `*${D.loja.nome}*\nVenda nº ${v.id} — ${dt(v.data)}\n`+v.itens.map(i=>`${i.qtd}x ${i.nome} — ${R(i.qtd*i.preco)}`).join("\n")+(v.desconto?`\nDesconto: -${R(v.desconto)}`:"")+`\n*Total: ${R(v.total)}*\nPagamento: ${v.pag}`+(c?`\nCliente: ${c.nome}`:"")+(v.pag==="Fiado"&&c?`\nSaldo em aberto: ${R(saldo(c.id))}`:"")+`\n\nObrigada pela preferência! 💕`}
+function recibo(vid){const v=D.vendas.find(x=>x.id===vid),c=v.cliente&&cli(v.cliente);const d=$("#dlg");
+  d.innerHTML=`<div id="cupom"><h2 style="text-align:center">${esc(D.loja.nome)}</h2>${D.loja.end?`<div class="mut" style="text-align:center">${esc(D.loja.end)}</div>`:""}
+  <div class="mut" style="text-align:center">Venda nº ${v.id} · ${dt(v.data)} · documento sem valor fiscal</div>
+  <div class="list" style="margin-top:10px">${v.itens.map(i=>`<div><div class="grow">${i.qtd}x ${esc(i.nome)}</div><span class="num">${R(i.qtd*i.preco)}</span></div>`).join("")}</div>
+  ${v.desconto?`<div class="row"><div class="grow">Desconto</div><span class="num">-${R(v.desconto)}</span></div>`:""}
+  <div class="row" style="margin-top:6px"><div class="grow"><b>Total</b></div><b class="num tot">${R(v.total)}</b></div><div class="mut">Pagamento: ${v.pag}${c?" · Cliente: "+esc(c.nome):""}</div>${v.cancelada?'<p class="tag bad">VENDA CANCELADA</p>':""}</div>
+  <div class="row noprint" style="margin-top:16px;justify-content:flex-end">${v.cancelada?"":`<button class="btn bad" onclick="cancelarVenda(${v.id})">Cancelar venda</button>`}<button class="btn sec" onclick="window.print()">Imprimir</button><button class="btn sec" onclick="zap(${v.id})">WhatsApp</button><button class="btn" onclick="$('#dlg').close()">Fechar</button></div>`;d.showModal()}
+function zap(vid){const v=D.vendas.find(x=>x.id===vid),c=v.cliente&&cli(v.cliente);const tel=c&&c.tel?"55"+c.tel.replace(/\D/g,"").replace(/^55/,""):"";window.open(`https://wa.me/${tel}?text=${encodeURIComponent(textoRecibo(v))}`,"_blank")}
+function cancelarVenda(vid){if(!confirma("Cancelar esta venda? O estoque volta."))return;const v=D.vendas.find(x=>x.id===vid);v.cancelada=true;for(const i of v.itens){const p=prod(i.pid);if(p)p.estoque+=i.qtd}salvar();$("#dlg").close();toast("Venda cancelada");render()}
+
+// ---------- PRODUTOS ----------
+let fProd="";
+T.produtos=()=>{const l=D.produtos.filter(p=>!fProd||norm(p.nome+" "+p.codigo).includes(norm(fProd))).sort((a,b)=>a.nome.localeCompare(b.nome));
+  $("#app").innerHTML=`<div class="row" style="margin-bottom:12px"><input class="grow" id="fp" placeholder="Buscar produto…" value="${esc(fProd)}" style="flex:1"><button class="btn" onclick="novoProduto()">+ Novo</button></div>
+  <div class="card list">${l.length?l.map(p=>`<div onclick="editarProduto(${p.id})" style="cursor:pointer"><div class="grow"><b>${esc(p.nome)}</b> ${p.tamanho?`<span class="tag">${esc(p.tamanho)}</span>`:""}<div class="mut">${p.codigo?"Cód. "+esc(p.codigo)+" · ":""}${p.estoque<=0?'<span style="color:var(--bad)">sem estoque</span>':p.estoque<=(p.minimo||1)?`<span style="color:var(--warn)">${p.estoque} un — repor</span>`:p.estoque+" un"}</div></div><b class="num">${R(p.preco)}</b></div>`).join(""):'<div class="empty">Nenhum produto cadastrado.<br>Toque em “+ Novo”.</div>'}</div>`;
+  const f=$("#fp");f.oninput=()=>{fProd=f.value;const pos=f.selectionStart;T.produtos();const n=$("#fp");n.focus();n.setSelectionRange(pos,pos)}};
+function formProduto(p){return `<h2>${p.id?"Editar":"Novo"} produto</h2><label>Nome *</label><input name="nome" required value="${esc(p.nome)}">
+ <div class="row"><div class="grow"><label>Preço de venda *</label><input name="preco" inputmode="decimal" required value="${dinp(p.preco)}"></div><div class="grow"><label>Custo</label><input name="custo" inputmode="decimal" value="${dinp(p.custo)}"></div></div>
+ <div class="row"><div class="grow"><label>Estoque</label><input name="estoque" type="number" value="${p.estoque??0}"></div><div class="grow"><label>Estoque mínimo</label><input name="minimo" type="number" value="${p.minimo??1}"></div></div>
+ <div class="row"><div class="grow"><label>Tamanho</label><input name="tamanho" value="${esc(p.tamanho)}" placeholder="P, M, G, 38…"></div><div class="grow"><label>Código</label><input name="codigo" value="${esc(p.codigo)}"></div></div>
+ ${p.id?`<button type="button" class="btn bad" style="margin-top:10px" onclick="excluirProduto(${p.id})">Excluir produto</button>`:""}`}
+function lerProduto(f,p){p.nome=f.get("nome").trim();p.preco=cent(f.get("preco"));p.custo=cent(f.get("custo"));p.estoque=parseInt(f.get("estoque"))||0;p.minimo=parseInt(f.get("minimo"))||0;p.tamanho=f.get("tamanho").trim();p.codigo=f.get("codigo").trim();
+  if(!p.nome||p.preco<=0){toast("Informe nome e preço");return false}}
+function novoProduto(nome=""){const p={nome,estoque:0,minimo:1};dialogo(formProduto(p),f=>{if(lerProduto(f,p)===false)return false;p.id=id();D.produtos.push(p);salvar();toast("Produto salvo");render()})}
+function editarProduto(pid){const p=prod(pid),c={...p};dialogo(formProduto(c),f=>{if(lerProduto(f,c)===false)return false;Object.assign(p,c);salvar();toast("Produto atualizado");render()})}
+function excluirProduto(pid){if(!confirma("Excluir este produto? As vendas antigas continuam no histórico."))return;D.produtos=D.produtos.filter(p=>p.id!==pid);salvar();$("#dlg").close();render()}
+
+// ---------- CLIENTES ----------
+let fCli="";
+T.clientes=()=>{const l=D.clientes.filter(c=>!fCli||norm(c.nome+" "+c.tel).includes(norm(fCli))).sort((a,b)=>a.nome.localeCompare(b.nome));
+  $("#app").innerHTML=`<div class="row" style="margin-bottom:12px"><input id="fc" placeholder="Buscar cliente…" value="${esc(fCli)}" style="flex:1"><button class="btn" onclick="novoCliente()">+ Novo</button></div>
+  <div class="card list">${l.length?l.map(c=>{const s=saldo(c.id);return `<div onclick="verCliente(${c.id})" style="cursor:pointer"><div class="grow"><b>${esc(c.nome)}</b><div class="mut">${esc(c.tel||"sem telefone")}</div></div>${s>0?`<span class="tag bad num">deve ${R(s)}</span>`:""}</div>`}).join(""):'<div class="empty">Nenhum cliente cadastrado.</div>'}</div>`;
+  const f=$("#fc");f.oninput=()=>{fCli=f.value;const pos=f.selectionStart;T.clientes();const n=$("#fc");n.focus();n.setSelectionRange(pos,pos)}};
+function formCliente(c){return `<h2>${c.id?"Editar":"Novo"} cliente</h2><label>Nome *</label><input name="nome" required value="${esc(c.nome)}"><label>Telefone / WhatsApp</label><input name="tel" inputmode="tel" value="${esc(c.tel)}"><label>Aniversário</label><input name="niver" type="date" value="${esc(c.niver)}"><label>Observações</label><textarea name="obs" rows="2">${esc(c.obs)}</textarea>`}
+function lerCliente(f,c){c.nome=f.get("nome").trim();c.tel=f.get("tel").trim();c.niver=f.get("niver");c.obs=f.get("obs").trim();if(!c.nome){toast("Informe o nome");return false}}
+function novoCliente(){const c={};dialogo(formCliente(c),f=>{if(lerCliente(f,c)===false)return false;c.id=id();D.clientes.push(c);salvar();toast("Cliente salvo");render()})}
+function verCliente(cid){const c=cli(cid),s=saldo(cid),vs=D.vendas.filter(v=>v.cliente===cid).reverse();const d=$("#dlg");
+  d.innerHTML=`<h2>${esc(c.nome)}</h2><div class="mut">${esc(c.tel||"")}${c.niver?" · aniversário "+c.niver.split("-").reverse().slice(0,2).join("/"):""}</div>${c.obs?`<p>${esc(c.obs)}</p>`:""}
+  <div class="row" style="margin:10px 0"><div class="grow">Saldo em aberto</div><b class="num" style="color:${s>0?"var(--bad)":"var(--ok)"}">${R(s)}</b></div>
+  <div class="row">${s>0?`<button class="btn" onclick="receber(${cid})">Receber pagamento</button>`:""}${c.tel?`<button class="btn sec" onclick="cobrar(${cid})">WhatsApp</button>`:""}<button class="btn sec" onclick="editarCliente(${cid})">Editar</button><button class="btn ghost" onclick="$('#dlg').close()">Fechar</button></div>
+  <h2 style="margin-top:14px">Compras</h2><div class="list">${vs.length?vs.slice(0,20).map(v=>`<div><div class="grow">Nº ${v.id} · ${dt(v.data)}<div class="mut">${v.pag}${v.cancelada?" · cancelada":""}</div></div><span class="num">${R(v.total)}</span></div>`).join(""):'<div class="mut">Nenhuma compra.</div>'}</div>`;d.showModal()}
+function editarCliente(cid){const c=cli(cid),x={...c};dialogo(formCliente(x)+`<button type="button" class="btn bad" style="margin-top:10px" onclick="excluirCliente(${cid})">Excluir cliente</button>`,f=>{if(lerCliente(f,x)===false)return false;Object.assign(c,x);salvar();render()})}
+function excluirCliente(cid){if(saldo(cid)>0)return toast("Cliente tem saldo em aberto");if(!confirma("Excluir cliente?"))return;D.clientes=D.clientes.filter(c=>c.id!==cid);salvar();$("#dlg").close();render()}
+function cobrar(cid){const c=cli(cid),s=saldo(cid);const msg=s>0?`Olá ${c.nome.split(" ")[0]}! Tudo bem? Passando para lembrar do seu saldo de ${R(s)} na ${D.loja.nome}. Qualquer dúvida estou à disposição 💕`:`Olá ${c.nome.split(" ")[0]}! `;window.open(`https://wa.me/55${c.tel.replace(/\D/g,"").replace(/^55/,"")}?text=${encodeURIComponent(msg)}`,"_blank")}
+function receber(cid){const s=saldo(cid);dialogo(`<h2>Receber de ${esc(cli(cid).nome)}</h2><div class="mut">Em aberto: ${R(s)}</div><label>Valor recebido</label><input name="v" inputmode="decimal" value="${dinp(s)}"><label>Forma</label><select name="f"><option>Dinheiro</option><option>Pix</option><option>Débito</option><option>Crédito</option></select>`,f=>{const v=cent(f.get("v"));if(v<=0||v>s){toast("Valor inválido");return false}D.pagamentos.push({id:id(),cliente:cid,valor:v,forma:f.get("f"),data:new Date().toISOString()});salvar();toast("Pagamento de "+R(v)+" registrado");render()})}
+
+// ---------- A RECEBER ----------
+T.receber=()=>{const l=D.clientes.map(c=>({c,s:saldo(c.id)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s),tot=l.reduce((s,x)=>s+x.s,0);
+  const pg=D.pagamentos.slice(-10).reverse();
+  $("#app").innerHTML=`<div class="kpis"><div class="kpi"><span>Total a receber</span><b class="num">${R(tot)}</b></div><div class="kpi"><span>Clientes devendo</span><b>${l.length}</b></div></div>
+  <div class="card list">${l.length?l.map(x=>`<div><div class="grow" onclick="verCliente(${x.c.id})" style="cursor:pointer"><b>${esc(x.c.nome)}</b><div class="mut">${esc(x.c.tel||"")}</div></div><b class="num" style="color:var(--bad)">${R(x.s)}</b><button class="btn sec" onclick="receber(${x.c.id})">Receber</button></div>`).join(""):'<div class="empty">Ninguém devendo. 🎉</div>'}</div>
+  <h2>Últimos recebimentos</h2><div class="card list">${pg.length?pg.map(p=>`<div><div class="grow">${esc(cli(p.cliente)?.nome||"—")}<div class="mut">${dt(p.data)} · ${p.forma}</div></div><span class="num" style="color:var(--ok)">${R(p.valor)}</span></div>`).join(""):'<div class="mut">Nenhum ainda.</div>'}</div>`};
+
+// ---------- RELATÓRIOS ----------
+let periodo="mes";
+T.relatorios=()=>{const agora=new Date(),ini={hoje:hoje(),semana:new Date(agora-6*864e5).toISOString().slice(0,10),mes:hoje().slice(0,8)+"01",tudo:"0"}[periodo];
+  const vs=D.vendas.filter(v=>!v.cancelada&&v.data.slice(0,10)>=ini);
+  const fat=vs.reduce((s,v)=>s+v.total,0),custo=vs.reduce((s,v)=>s+v.itens.reduce((a,i)=>a+i.qtd*(i.custo||0),0),0);
+  const porPag={},porProd={},porDia={};
+  for(const v of vs){porPag[v.pag]=(porPag[v.pag]||0)+v.total;const d=v.data.slice(0,10);porDia[d]=(porDia[d]||0)+v.total;for(const i of v.itens){const k=i.nome;porProd[k]=porProd[k]||{q:0,v:0};porProd[k].q+=i.qtd;porProd[k].v+=i.qtd*i.preco}}
+  const top=Object.entries(porProd).sort((a,b)=>b[1].q-a[1].q).slice(0,10),dias=Object.entries(porDia).sort().slice(-14),mx=Math.max(1,...dias.map(d=>d[1]));
+  const repor=D.produtos.filter(p=>p.estoque<=(p.minimo||0));
+  const est=D.produtos.reduce((s,p)=>s+Math.max(0,p.estoque)*(p.custo||0),0);
+  $("#app").innerHTML=`<div class="chips" style="margin-bottom:12px">${[["hoje","Hoje"],["semana","7 dias"],["mes","Este mês"],["tudo","Tudo"]].map(([k,n])=>`<button class="${k===periodo?"on":""}" onclick="periodo='${k}';T.relatorios()">${n}</button>`).join("")}</div>
+  <div class="kpis"><div class="kpi"><span>Vendido</span><b class="num">${R(fat)}</b></div><div class="kpi"><span>Vendas</span><b>${vs.length}</b></div><div class="kpi"><span>Ticket médio</span><b class="num">${R(vs.length?Math.round(fat/vs.length):0)}</b></div><div class="kpi"><span>Lucro estimado</span><b class="num">${custo?R(fat-custo):"—"}</b></div></div>
+  ${dias.length>1?`<div class="card"><h2>Vendas por dia</h2><div style="display:flex;align-items:flex-end;gap:4px;height:130px">${dias.map(([d,v])=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%" title="${d.split("-").reverse().join("/")}: ${R(v)}"><div style="width:100%;max-width:28px;background:var(--pri);border-radius:4px 4px 0 0;height:${Math.max(2,v/mx*105)}px"></div><span class="mut" style="font-size:10px">${d.slice(8)}</span></div>`).join("")}</div></div>`:""}
+  <div class="card"><h2>Por forma de pagamento</h2><div class="list">${Object.entries(porPag).map(([k,v])=>`<div><div class="grow">${k}</div><span class="num">${R(v)}</span></div>`).join("")||'<div class="mut">Sem vendas no período.</div>'}</div></div>
+  <div class="card"><h2>Mais vendidos</h2><div class="list">${top.map(([k,x])=>`<div><div class="grow">${esc(k)}</div><span class="mut">${x.q} un</span><span class="num">${R(x.v)}</span></div>`).join("")||'<div class="mut">Sem vendas no período.</div>'}</div></div>
+  <div class="card"><h2>Estoque</h2><div class="mut">Valor em estoque (a custo): ${R(est)}</div>${repor.length?`<div class="list">${repor.map(p=>`<div><div class="grow">${esc(p.nome)} ${esc(p.tamanho||"")}</div><span style="color:var(--bad)">${p.estoque} un</span></div>`).join("")}</div>`:'<div class="mut">Nenhum produto para repor.</div>'}</div>
+  <button class="btn sec" onclick="csv()">Exportar vendas (planilha CSV)</button>`};
+function baixar(nome,txt,tipo){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:tipo}));a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function csv(){const l=[["Nº","Data","Cliente","Pagamento","Itens","Desconto","Total","Cancelada"]];for(const v of D.vendas)l.push([v.id,new Date(v.data).toLocaleString("pt-BR"),cli(v.cliente)?.nome||"",v.pag,v.itens.map(i=>i.qtd+"x "+i.nome).join(" | "),dinp(v.desconto),dinp(v.total),v.cancelada?"sim":""]);
+  baixar("vendas-"+hoje()+".csv","﻿"+l.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(";")).join("\n"),"text/csv")}
+
+// ---------- MAIS ----------
+T.mais=()=>{$("#app").innerHTML=`<div class="card"><h2>Dados da loja</h2><label>Nome</label><input id="ln" value="${esc(D.loja.nome)}"><label>Endereço (aparece no recibo)</label><input id="le" value="${esc(D.loja.end)}"><button class="btn" style="margin-top:10px" onclick="D.loja.nome=$('#ln').value||'Natália Modas';D.loja.end=$('#le').value;salvar();toast('Salvo')">Salvar</button></div>
+  <div class="card"><h2>Backup</h2><p class="mut">Os dados ficam guardados <b>neste aparelho</b>. Faça backup com frequência e use “Restaurar” para passar os dados para outro celular ou computador.</p>
+  <div class="row"><button class="btn" onclick="backup()">Fazer backup</button><label class="btn sec" style="margin:0;color:var(--pri)">Restaurar backup<input type="file" accept=".json,application/json" style="display:none" onchange="restaurar(this.files[0])"></label></div>
+  <p class="mut">${D.produtos.length} produtos · ${D.clientes.length} clientes · ${D.vendas.length} vendas</p></div>
+  <div class="card"><h2>Instalar no celular</h2><p class="mut"><b>iPhone:</b> abra no Safari → botão Compartilhar → “Adicionar à Tela de Início”.<br><b>Android:</b> Chrome → menu ⋮ → “Instalar app”.<br><b>PC:</b> Chrome/Edge → ícone de instalar na barra de endereço.<br>Depois de instalado funciona mesmo sem internet.</p></div>
+  <div class="card"><h2>Nota fiscal</h2><p class="mut">A emissão de NFC-e/NF-e oficial precisa do certificado digital A1 e é feita pelo programa de computador (Gestão Comercial para Windows). Aqui o recibo é sem valor fiscal.</p></div>
+  <div class="card"><button class="btn bad" onclick="apagarTudo()">Apagar todos os dados</button></div>`};
+function backup(){baixar("natalia-backup-"+hoje()+".json",JSON.stringify(D),"application/json");try{localStorage.setItem("natalia-ultimo-backup",hoje())}catch(e){}toast("Backup baixado")}
+function restaurar(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!Array.isArray(x.produtos)||!Array.isArray(x.vendas))throw 0;if(!confirma("Substituir os dados deste aparelho pelo backup?"))return;D=Object.assign(vazio(),x);salvar();toast("Backup restaurado");render()}catch(e){toast("Arquivo de backup inválido")}};r.readAsText(f)}
+function apagarTudo(){if(!confirma("Apagar TODOS os dados deste aparelho? Faça um backup antes."))return;if(prompt('Digite APAGAR para confirmar')!=="APAGAR")return;D=vazio();salvar();render()}
+
+render();
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
