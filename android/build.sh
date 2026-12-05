@@ -4,7 +4,7 @@ set -e
 cd "$(dirname "$0")"
 SDK=${ANDROID_HOME:-/opt/android}; BT=$SDK/build-tools/35.0.0; JAR=$SDK/platforms/android-34/android.jar
 rm -rf out && mkdir -p out/classes out/assets
-cp ../web/index.html ../web/icon.svg ../web/manifest.webmanifest ../web/*.png out/assets/ && cp -r ../web/fonts out/assets/
+cp ../web/index.html ../web/icon.svg ../web/manifest.webmanifest ../web/*.png out/assets/ && cp -r ../web/fonts ../web/lib out/assets/
 $BT/aapt2 compile --dir res -o out/res.zip
 $BT/aapt2 link -I $JAR --manifest AndroidManifest.xml -o out/base.apk out/res.zip -A out/assets --java out/gen
 KT=${KOTLIN_HOME:-/opt/kotlinc}

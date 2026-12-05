@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>NataliaModas</AssemblyName>
+    <RootNamespace>NataliaModas</RootNamespace>
+    <ApplicationIcon>icone.ico</ApplicationIcon>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <Product>Natália Modas</Product>
+    <Company>Natália Modas</Company>
+    <AssemblyTitle>Natália Modas</AssemblyTitle>
+    <Version>5.0.0</Version>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2849.39" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../../web/**/*" Exclude="../../web/sw.js" LinkBase="web" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

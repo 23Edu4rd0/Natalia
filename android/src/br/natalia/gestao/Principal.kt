@@ -7,6 +7,8 @@ import android.net.Uri
 import android.os.Bundle
 import android.print.PrintAttributes
 import android.print.PrintManager
+import android.util.Base64
+import java.io.File
 import android.webkit.*
 
 class Principal : Activity() {
@@ -72,6 +74,20 @@ class Principal : Activity() {
                 .setType(if (tipo.isNullOrEmpty()) "*/*" else tipo).putExtra(Intent.EXTRA_TITLE, nome), SALVAR)
         }
         @JavascriptInterface fun abrir(url: String) = runOnUiThread { externo(url) }
+        /** Lê um arquivo do app (ex.: o leitor do banco antigo), porque o WebView não busca file:// com fetch. */
+        @JavascriptInterface fun ativo(nome: String): String? {
+            if (nome.contains("..")) return null
+            return runCatching { Base64.encodeToString(assets.open(nome).use { it.readBytes() }, Base64.NO_WRAP) }.getOrNull()
+        }
+        /** Backup diário automático na memória do app (guarda os 30 mais recentes). */
+        @JavascriptInterface fun backupAuto(nome: String, texto: String) {
+            if (!Regex("natalia-backup-[0-9-]+\\.json").matches(nome)) return
+            runCatching {
+                val pasta = File(getExternalFilesDir(null) ?: filesDir, "backups").apply { mkdirs() }
+                File(pasta, nome).writeText(texto)
+                pasta.listFiles { f -> f.name.startsWith("natalia-backup-") }?.sortedByDescending { it.name }?.drop(30)?.forEach { it.delete() }
+            }
+        }
         @JavascriptInterface fun imprimir() = runOnUiThread {
             (getSystemService(Context.PRINT_SERVICE) as PrintManager)
                 .print("Natália Modas", web.createPrintDocumentAdapter("recibo"), PrintAttributes.Builder().build())

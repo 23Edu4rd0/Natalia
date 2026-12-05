@@ -1,0 +1,14 @@
+NATÁLIA MODAS - app de computador (Windows 10 e 11)
+
+1. Extraia esta pasta (botão direito > Extrair tudo) para um lugar fixo, ex.: Documentos.
+2. Dê dois cliques em NataliaModas.exe.
+   Dica: botão direito no NataliaModas.exe > Enviar para > Área de trabalho (criar atalho).
+3. Se o Windows avisar "SmartScreen": Mais informações > Executar assim mesmo.
+
+Os dados ficam neste computador. Todo dia o app guarda um backup em
+Documentos\Natalia Modas\backups.
+
+Usava o programa antigo (Gestão Comercial)? Abra Mais > Trazer do programa antigo
+> Buscar neste computador.
+
+Atalhos: F2 = nova venda, F9 = cobrar/confirmar, Ctrl + e Ctrl - = aumentar/diminuir a tela.
