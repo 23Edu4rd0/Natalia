@@ -11,7 +11,7 @@
     <Product>Natália Modas</Product>
     <Company>Natália Modas</Company>
     <AssemblyTitle>Natália Modas</AssemblyTitle>
-    <Version>5.0.0</Version>
+    <Version>6.0.0</Version>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <Nullable>disable</Nullable>
   </PropertyGroup>

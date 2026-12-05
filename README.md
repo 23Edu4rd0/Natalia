@@ -1,4 +1,4 @@
-# Natália Modas: app de PC, celular e site (versão 5)
+# Natália Modas: app de PC, celular e site (versão 6)
 
 **Um app só, com as mesmas funções em todo lugar.** O código está em [`web/`](web/) e é o mesmo nos três:
 
@@ -9,14 +9,19 @@
 | **Android** | [`download/NataliaModas.apk`](download/NataliaModas.apk) | Abra o arquivo no celular e permita instalar. |
 | **iPhone e site** | [`download/NataliaModas-site.zip`](download/NataliaModas-site.zip) | Hospede a pasta (ex.: Netlify) e no iPhone: Safari → Compartilhar → “Adicionar à Tela de Início”. |
 
-**Funções (iguais nos três):** vender com vitrine, fotos, código de barras e `3x blusa`; desconto, troco, parcelas, fiado e observação;
-recibo no WhatsApp ou impresso (cupom 80 mm ou A4); **Vendas** com filtros e cancelamento; **Caixa** (troco, retiradas, conferência e fechamento);
-**Produtos** com foto, categoria, margem e histórico do estoque; **Estoque** (entrada de mercadoria com fornecedor, reposição com sugestão de compra,
-estoque por categoria, correção com motivo, reajuste de preços em %, importar planilha .xlsx/.csv); **Clientes** (fiado, receber, estorno, extrato, aniversários);
-**Fornecedores**; **Relatórios**; backup/restauração; exportar planilhas; **trazer os dados do programa antigo** (`gestao.db`).
+**Cinco seções, iguais no celular e no computador:**
+
+| Seção | Abas | O que faz |
+|---|---|---|
+| **Vender** | — | vitrine com fotos, código de barras e `3x blusa`; desconto, troco, parcelas, fiado e observação; recibo no WhatsApp ou impresso (cupom 80 mm ou A4) |
+| **Peças** | Peças · Entradas · Fornecedores | cadastro com foto, categoria e margem; filtros *Para repor* (com quanto comprar), *Esgotadas* e *Por categoria*; histórico e correção do estoque; mercadoria que chegou; reajuste de preços; importar/baixar planilha |
+| **Clientes** | — | fiado, receber, estorno, extrato, aniversários |
+| **Caixa** | Caixa do dia · Vendas · Relatórios | troco, retiradas, conferência e fechamento; histórico de vendas com filtros e cancelamento; faturamento, lucro e mais vendidas |
+| **Ajustes** | — | backup/restauração, planilhas, dados da loja, aparência, instalar, trazer os dados do programa antigo (`gestao.db`) |
+
 Atalhos no PC: **F2** nova venda, **F9** cobrar/confirmar.
 
-Os dados ficam no aparelho (não há servidor). Para levar de um aparelho a outro use *Mais → Backup / Restaurar*.
+Os dados ficam no aparelho (não há servidor). Para levar de um aparelho a outro use *Ajustes → Backup / Restaurar*.
 No PC e no Android o app também guarda um backup automático por dia.
 
 **Nota fiscal (NFC-e/NF-e):** continua no programa antigo abaixo (*Gestão Comercial*), que precisa do certificado A1.
