@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- O certificado digital nunca vai para o backup do Google. -->
+<full-backup-content>
+  <exclude domain="file" path="fiscal"/>
+</full-backup-content>

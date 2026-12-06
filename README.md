@@ -1,33 +1,39 @@
-# Natália Modas: app de PC, celular e site (versão 6)
+# Natália Modas: app para Android (versão 7)
 
-**Um app só, com as mesmas funções em todo lugar.** O código está em [`web/`](web/) e é o mesmo nos três:
+**Instalar:** [`download/NataliaModas.apk`](download/NataliaModas.apk) → abra no celular e permita instalar.
+O app é só para o celular Android (a versão de computador e o site foram retirados para focar em um app só).
 
-| Onde | Arquivo | Como instalar |
-|---|---|---|
-| **Computador (Windows 10/11)** | [`download/NataliaModas-Windows.zip`](download/NataliaModas-Windows.zip) (~1 MB) | Extraia e abra `NataliaModas.exe`. Usa o Edge (WebView2) que já vem no Windows. |
-| **Computador (Linux)** | [`download/NataliaModas-Linux.tar.xz`](download/NataliaModas-Linux.tar.xz) | `tar -xJf` e rode `./abrir.sh` |
-| **Android** | [`download/NataliaModas.apk`](download/NataliaModas.apk) | Abra o arquivo no celular e permita instalar. |
-| **iPhone e site** | [`download/NataliaModas-site.zip`](download/NataliaModas-site.zip) | Hospede a pasta (ex.: Netlify) e no iPhone: Safari → Compartilhar → “Adicionar à Tela de Início”. |
-
-**Cinco seções, iguais no celular e no computador:**
+**Cinco seções** na barra de baixo; as que têm mais de uma tela mostram abas no topo:
 
 | Seção | Abas | O que faz |
 |---|---|---|
-| **Vender** | — | vitrine com fotos, código de barras e `3x blusa`; desconto, troco, parcelas, fiado e observação; recibo no WhatsApp ou impresso (cupom 80 mm ou A4) |
-| **Peças** | Peças · Entradas · Fornecedores | cadastro com foto, categoria e margem; filtros *Para repor* (com quanto comprar), *Esgotadas* e *Por categoria*; histórico e correção do estoque; mercadoria que chegou; reajuste de preços; importar/baixar planilha |
+| **Vender** | — | vitrine com fotos, código de barras e `3x blusa`; desconto, troco, parcelas, fiado e observação; **NFC-e na hora**; recibo no WhatsApp ou impresso |
+| **Peças** | Peças · Entradas · Fornecedores | cadastro com foto, categoria, margem e **dados fiscais** (NCM, CEST, CFOP, CSOSN/CST, origem); reposição; histórico e correção do estoque; reajuste de preços; planilhas |
 | **Clientes** | — | fiado, receber, estorno, extrato, aniversários |
-| **Caixa** | Caixa do dia · Vendas · Relatórios | troco, retiradas, conferência e fechamento; histórico de vendas com filtros e cancelamento; faturamento, lucro e mais vendidas |
-| **Ajustes** | — | backup/restauração, planilhas, dados da loja, aparência, instalar, trazer os dados do programa antigo (`gestao.db`) |
+| **Caixa** | Caixa · Vendas · **Notas** · Relatórios | troco, retiradas e fechamento; vendas com cancelamento; notas fiscais; faturamento, lucro e mais vendidas |
+| **Ajustes** | Geral · **Nota fiscal** | dados da loja, meta, aparência, backup/restauração, planilhas, trazer do programa antigo (`gestao.db`); configuração fiscal |
 
-Atalhos no PC: **F2** nova venda, **F9** cobrar/confirmar.
+## Nota fiscal no celular (NFC-e modelo 65 e NF-e modelo 55)
 
-Os dados ficam no aparelho (não há servidor). Para levar de um aparelho a outro use *Ajustes → Backup / Restaurar*.
-No PC e no Android o app também guarda um backup automático por dia.
+- **Configurar** em *Ajustes › Nota fiscal*: ligar, escolher o certificado **A1** (`.pfx` + senha), dados da empresa
+  (com *Buscar CEP*), CSC da NFC-e, séries e próximos números, impostos padrão. *Testar SEFAZ* confere a comunicação.
+  O certificado fica só no celular (pasta interna do app, fora do backup do Google); a senha fica cifrada pelo Android Keystore.
+- **Emitir:** ao cobrar, a chave *Emitir NFC-e* (com CPF/CNPJ opcional). Pelo recibo de uma venda: *Emitir NFC-e* ou
+  *Emitir NF-e* (com os dados completos do comprador).
+- **Sem internet:** a NFC-e sai em **contingência offline** e o app transmite sozinho quando a conexão volta.
+- **Caixa › Notas:** DANFE (cupom 80 mm ou A4) para imprimir, XML para compartilhar, consultar na SEFAZ, cancelar
+  (30 min NFC-e / 24 h NF-e; cancelar a venda cancela a nota), tentar de novo uma rejeitada, inutilizar números e
+  **XMLs do mês para o contador** (um `.zip` com XMLs e resumo em planilha).
+- Os XMLs ficam no app, numa cópia em arquivo no celular (`Android/data/br.natalia.gestao/files/notas`) e dentro do backup.
+- Comece em **homologação** (teste). Confirme NCM, CSOSN/CST e CFOP com o contador antes de passar para produção.
 
-**Nota fiscal (NFC-e/NF-e):** continua no programa antigo abaixo (*Gestão Comercial*), que precisa do certificado A1.
-Celular e site não conseguem falar direto com a SEFAZ (o certificado exige uma conexão que o navegador não faz).
+Os dados ficam no aparelho (não há servidor). Para trocar de celular use *Ajustes › Fazer backup / Restaurar backup*.
+O app também guarda sozinho um backup por dia.
 
-Para gerar de novo: `android/build.sh`, `pc/windows/build.sh` (.NET SDK 8), `pc/linux/build.sh`.
+**Código:** a tela é [`web/index.html`](web/index.html); o XML fiscal é montado em [`web/fiscal.js`](web/fiscal.js)
+(endereços da SEFAZ em [`web/sefaz.js`](web/sefaz.js)); a assinatura digital e a conexão com a SEFAZ ficam em
+[`android/src/br/natalia/gestao/Fiscal.kt`](android/src/br/natalia/gestao/Fiscal.kt).
+Para gerar o APK: `android/build.sh` (Android SDK build-tools 35 + kotlinc).
 
 ---
 
