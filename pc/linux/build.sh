@@ -1,5 +1,5 @@
 #!/bin/sh
-# Gera download/NataliaModas-Linux.tar.xz: Electron com o mesmo app do celular (nota fiscal incluída).
+# Gera download/NataliaModas-Linux.tar.xz: Electron com o mesmo app do celular (nota fiscal e nuvem incluídas).
 # Para não baixar o Electron de novo: ELECTRON_ZIP=/caminho/electron-v45.4.1-linux-x64.zip ./build.sh
 set -e
 cd "$(dirname "$0")"
@@ -12,13 +12,8 @@ A="$OUT/NataliaModas"
 mv "$A/electron" "$A/natalia-modas"
 find "$A/locales" -type f ! -name pt-BR.pak ! -name en-US.pak -delete
 rm -f "$A/LICENSES.chromium.html" "$A/resources/default_app.asar"
-R="$A/resources/app"
-mkdir -p "$R/web" "$R/icp"
-cp main.js preload.js fiscal-pc.js package.json icone.png "$R/"
-cp -r ../../web/index.html ../../web/fiscal.js ../../web/sefaz.js ../../web/icon.svg ../../web/fonts ../../web/lib "$R/web/"
-cp ../../android/icp/*.crt "$R/icp/"
-(cd "$R" && npm install --omit=dev --no-package-lock --no-audit --no-fund --silent)
-printf '#!/bin/sh\n# Se aparecer erro de "sandbox", rode: ./abrir.sh --no-sandbox\ncd "$(dirname "$0")" && exec ./natalia-modas "$@"\n' > "$A/abrir.sh" && chmod +x "$A/abrir.sh"
+../montar-app.sh "$A/resources/app"
+cp abrir.sh "$A/abrir.sh" && chmod +x "$A/abrir.sh"
 (cd "$OUT" && tar -cf - NataliaModas | xz -9 -T0 > NataliaModas-Linux.tar.xz)
 mkdir -p ../../download && mv "$OUT/NataliaModas-Linux.tar.xz" ../../download/ && rm -rf "$OUT"
 echo "Linux: download/NataliaModas-Linux.tar.xz"

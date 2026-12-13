@@ -1,4 +1,4 @@
-// App de computador (Linux) da Natália Modas: o mesmo app do celular, com a mesma ponte "Android"
+// App de computador (Linux e Windows) da Natália Modas: o mesmo app do celular, com a mesma ponte "Android"
 // (arquivos, backup automático, impressão e nota fiscal com certificado A1 e SEFAZ).
 "use strict";
 const { app, BrowserWindow, protocol, net, ipcMain, dialog, shell, Menu, safeStorage } = require("electron");
@@ -11,6 +11,7 @@ const WEB = path.join(__dirname, "web");
 // pasta de dados fixa, seja qual for o jeito de abrir o programa. Só letras sem acento:
 // com "á" no caminho o Chromium não abre o banco (IndexedDB/localStorage) em sistemas sem locale UTF-8.
 app.setPath("userData", path.join(app.getPath("appData"), "natalia-modas"));
+if (process.platform === "win32") app.setAppUserModelId("br.natalia.modas");
 if (!app.requestSingleInstanceLock()) app.quit();
 let win;
 

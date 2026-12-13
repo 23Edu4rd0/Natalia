@@ -1,9 +1,38 @@
-# Natália Modas: app para Android e computador Linux (versão 7)
+# Natália Modas: celular, computador (Linux e Windows) e site, tudo ligado (versão 8)
 
 - **Celular Android:** [`download/NataliaModas.apk`](download/NataliaModas.apk) → abra no celular e permita instalar.
-- **Computador Linux:** [`download/NataliaModas-Linux.tar.xz`](download/NataliaModas-Linux.tar.xz) → extraia
-  (`tar -xJf NataliaModas-Linux.tar.xz`) e rode `NataliaModas/abrir.sh` (se reclamar de "sandbox": `./abrir.sh --no-sandbox`).
-  É o **mesmo app**, com as mesmas telas e funções, **nota fiscal incluída**.
+- **Windows:** [`download/NataliaModas-Windows.exe`](download/NataliaModas-Windows.exe) → dois cliques. Instala só para o
+  seu usuário, sem pedir administrador, e cria atalhos na área de trabalho e no menu Iniciar. Como o instalador não tem
+  assinatura digital, o Windows pode avisar: clique em *Mais informações › Executar assim mesmo*.
+- **Linux:** [`download/NataliaModas-Linux.tar.xz`](download/NataliaModas-Linux.tar.xz) → `tar -xJf NataliaModas-Linux.tar.xz`
+  e `NataliaModas/abrir.sh`. O `abrir.sh` cria o atalho no menu de aplicativos e põe `--no-sandbox` sozinho quando o sistema exige.
+- **Site:** <https://23edu4rd0.github.io/natalia/> (abre em qualquer navegador, inclusive no celular).
+
+É o **mesmo app** em todos, com as mesmas telas e funções. A nota fiscal funciona no celular e no computador;
+no site, não (o navegador não consegue usar o certificado A1 com a SEFAZ), mas ele mostra as notas emitidas nos outros aparelhos.
+
+## Nuvem: tudo que faz num aparelho aparece nos outros
+
+Com a nuvem ligada, cada venda, peça, cliente, foto, entrada, pagamento, caixa e nota (com o XML) vai para a nuvem
+e aparece nos outros aparelhos e no site em poucos segundos. Sem internet o app continua funcionando normalmente e
+manda o que ficou guardado quando a conexão volta. Duas vendas da mesma peça ao mesmo tempo em aparelhos diferentes
+descontam as duas do estoque (nada se perde).
+
+**Preparar (uma vez só, grátis):**
+1. Crie uma conta em <https://supabase.com> e um projeto novo (guarde a senha do banco).
+2. No projeto, abra *SQL Editor*, cole todo o arquivo [`supabase.sql`](supabase.sql) e clique em *Run*.
+3. Em *Project Settings › API* copie a **Project URL** e a chave **publishable** (ou *anon public*). As duas são públicas:
+   quem não tiver o e-mail e a senha da loja não vê nada (cada conta só enxerga os próprios dados).
+4. Opcional: em *Authentication › Sign In / Providers › Email*, desligue *Confirm email* para não precisar confirmar o e-mail.
+
+**Ligar:** no app, *Ajustes › Nuvem › Celular, computador e site*: cole a URL e a chave (só na primeira vez; ou coloque
+as duas em [`web/nuvem-config.js`](web/nuvem-config.js) e gere os pacotes de novo para já virem prontas), crie a conta da loja
+com e-mail e senha e entre com a **mesma conta** em todos os aparelhos e no site. No primeiro aparelho escolha *Enviar o que
+está aqui*; nos outros, *Baixar da nuvem* (o app guarda um backup do que tinha antes).
+
+- **Nota fiscal em mais de um aparelho:** o certificado e a numeração ficam em cada aparelho (instale o certificado em cada um);
+  o app escolhe sozinho uma **série diferente** para cada aparelho, para nunca repetir número. A configuração da empresa vai pela nuvem.
+- *Ajustes › Nuvem* mostra os aparelhos ligados, quando sincronizou por último e quantas mudanças faltam enviar.
 
 **Cinco seções** na barra de baixo; as que têm mais de uma tela mostram abas no topo:
 
@@ -20,7 +49,7 @@
 - **Configurar** em *Ajustes › Nota fiscal*: ligar, escolher o certificado **A1** (`.pfx` + senha), dados da empresa
   (com *Buscar CEP*), CSC da NFC-e, séries e próximos números, impostos padrão. *Testar SEFAZ* confere a comunicação.
   O certificado fica só no aparelho: no celular, na pasta interna do app (fora do backup do Google), com a senha cifrada
-  pelo Android Keystore; no Linux, em `~/.config/natalia-modas/fiscal/` (só o seu usuário lê), com a senha cifrada pelo
+  pelo Android Keystore; no computador, em `~/.config/natalia-modas/fiscal/` (Windows: `%APPDATA%\natalia-modas\fiscal`) (só o seu usuário lê), com a senha cifrada pelo
   chaveiro do sistema (ou por uma chave local do usuário, se o sistema não tiver chaveiro).
 - **Emitir:** ao cobrar, a chave *Emitir NFC-e* (com CPF/CNPJ opcional). Pelo recibo de uma venda: *Emitir NFC-e* ou
   *Emitir NF-e* (com os dados completos do comprador).
@@ -28,20 +57,21 @@
 - **Caixa › Notas:** DANFE (cupom 80 mm ou A4) para imprimir, XML para compartilhar, consultar na SEFAZ, cancelar
   (30 min NFC-e / 24 h NF-e; cancelar a venda cancela a nota), tentar de novo uma rejeitada, inutilizar números e
   **XMLs do mês para o contador** (um `.zip` com XMLs e resumo em planilha).
-- Os XMLs ficam no app, numa cópia em arquivo (celular: `Android/data/br.natalia.gestao/files/notas`; Linux:
-  `Documentos/Natalia Modas/notas`) e dentro do backup. No Linux, "compartilhar" salva o arquivo onde você escolher.
+- Os XMLs ficam no app, numa cópia em arquivo (celular: `Android/data/br.natalia.gestao/files/notas`; computador:
+  `Documentos/Natalia Modas/notas`) e dentro do backup. No computador, "compartilhar" salva o arquivo onde você escolher.
 - Comece em **homologação** (teste). Confirme NCM, CSOSN/CST e CFOP com o contador antes de passar para produção.
 
-Os dados ficam no aparelho (não há servidor). Para trocar de aparelho (ou passar do celular para o computador) use
-*Ajustes › Fazer backup / Restaurar backup*. O app também guarda sozinho um backup por dia (no Linux, em
-`Documentos/Natalia Modas/backups`).
+Sem a nuvem, os dados ficam só no aparelho. O backup continua valendo: *Ajustes › Fazer backup / Restaurar backup*
+(restaurar com a nuvem ligada troca os dados de **todos** os aparelhos). O app também guarda sozinho um backup por dia
+(no computador, em `Documentos/Natalia Modas/backups`).
 
-**Código:** a tela é [`web/index.html`](web/index.html); o XML fiscal é montado em [`web/fiscal.js`](web/fiscal.js)
-(endereços da SEFAZ em [`web/sefaz.js`](web/sefaz.js)); a assinatura digital e a conexão com a SEFAZ ficam em
-[`android/src/br/natalia/gestao/Fiscal.kt`](android/src/br/natalia/gestao/Fiscal.kt).
-No Linux, a mesma parte fica em [`pc/linux/fiscal-pc.js`](pc/linux/fiscal-pc.js) (gera exatamente a mesma assinatura)
-e a ponte com a tela em [`pc/linux/main.js`](pc/linux/main.js).
-Para gerar o APK: `android/build.sh` (Android SDK build-tools 35 + kotlinc). Para gerar o Linux: `pc/linux/build.sh` (Electron 45 + npm).
+**Código:** a tela é [`web/index.html`](web/index.html); a sincronização, [`web/nuvem.js`](web/nuvem.js) (o banco: [`supabase.sql`](supabase.sql));
+o XML fiscal é montado em [`web/fiscal.js`](web/fiscal.js) (endereços da SEFAZ em [`web/sefaz.js`](web/sefaz.js)); a assinatura
+digital e a conexão com a SEFAZ ficam em [`android/src/br/natalia/gestao/Fiscal.kt`](android/src/br/natalia/gestao/Fiscal.kt).
+No computador, a mesma parte fica em [`pc/fiscal-pc.js`](pc/fiscal-pc.js) (gera exatamente a mesma assinatura) e a ponte com a tela
+em [`pc/main.js`](pc/main.js).
+Gerar: APK com `android/build.sh` (Android SDK build-tools 35 + kotlinc); Linux com `pc/linux/build.sh`; Windows com
+`pc/windows/build.sh` (Electron 45, npm, `makensis`). O site é a pasta `web/` publicada na branch `gh-pages`.
 
 ---
 

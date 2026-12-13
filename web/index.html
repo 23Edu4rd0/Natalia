@@ -390,10 +390,12 @@ label.aj{margin:0;font-size:inherit;font-weight:inherit;cursor:pointer}
 <script src="lib/qrcode.js"></script>
 <script src="sefaz.js"></script>
 <script src="fiscal.js"></script>
+<script src="nuvem-config.js"></script>
+<script src="nuvem.js"></script>
 <script>
 "use strict";
 {
-const KEY="natalia-dados-v1",VERSAO="7.0";
+const KEY="natalia-dados-v1",VERSAO="8.0";
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const moeda=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"});
@@ -414,6 +416,7 @@ const iniciais=n=>String(n||"?").trim().split(/\s+/).filter(Boolean).slice(0,2).
 const PAL=[["#fde4ee","#a8195a"],["#e4f1e7","#3f6b4a"],["#e3edf9","#3b5f8a"],["#fff0d2","#946210"],["#eee5f8","#6a4a93"],["#fde5d9","#a4512a"]];
 const sv=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const ic={
+nuvem:sv('<path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4.75 4.75 0 0 1-.25 9.5z"/>'),
  bag:sv('<path d="M5 8h14l-1.2 12.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>'),
  tag:sv('<path d="M3 11.6V4a1 1 0 0 1 1-1h7.6a1 1 0 0 1 .7.3l8.4 8.4a1 1 0 0 1 0 1.4l-7.6 7.6a1 1 0 0 1-1.4 0L3.3 12.3a1 1 0 0 1-.3-.7z"/><circle cx="7.5" cy="7.5" r="1.5"/>'),
  users:sv('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.8 6.5-5.8s5.7 2.2 6.5 5.8"/><path d="M15.5 4.6a3.5 3.5 0 0 1 0 6.8M18 14.6c1.8.9 3 2.8 3.5 5.4"/>'),
@@ -468,15 +471,27 @@ const corCat=k=>PAL[(CATS.find(c=>c[0]===k)||[0,0,1])[2]];
 // ---------- dados ----------
 const FISCAL0={ativo:false,sempre:true,amb:2,cnpj:"",razao:"",fantasia:"",ie:"",crt:1,lgr:"",nro:"",cpl:"",bairro:"",cMun:"",xMun:"",uf:"",cep:"",fone:"",cscId:"",csc:"",qrVer:2,natOp:"VENDA DE MERCADORIA",cfop:"5102",ncm:"",ncmCat:{},trib:"102",orig:"0",aliqIcms:0,cstPis:"99",aliqPis:0,aliqCofins:0,pTrib:0,tipoPix:"20",infCpl:"",respCnpj:"",respContato:"",respEmail:"",respFone:"",s65:1,n65:1,s55:1,n55:1,cert:null};
 const vazio=()=>({produtos:[],clientes:[],vendas:[],pagamentos:[],fornecedores:[],entradas:[],ajustes:[],caixa:[],notas:[],inutil:[],fiscal:JSON.parse(JSON.stringify(FISCAL0)),seq:1,nv:0,ne:0,loja:{nome:"Natália Modas",tel:"",end:"",rodape:"",dona:"",meta:0,doc:"",impressao:"80"}});
-function normalizar(x){const d=Object.assign(vazio(),x);d.loja=Object.assign(vazio().loja,x.loja||{});d.fiscal=Object.assign(JSON.parse(JSON.stringify(FISCAL0)),x.fiscal||{});delete d.fotos;delete d.xmls;if(!d.nv)d.nv=d.vendas.reduce((m,v)=>Math.max(m,v.id||0),0);if(!d.ne)d.ne=d.entradas.reduce((m,e)=>Math.max(m,e.id||0),0);return d}
+function normalizar(x){const d=Object.assign(vazio(),x);d.loja=Object.assign(vazio().loja,x.loja||{});d.fiscal=Object.assign(JSON.parse(JSON.stringify(FISCAL0)),x.fiscal||{});delete d.fotos;delete d.xmls;if(!d.nv)d.nv=d.vendas.reduce((m,v)=>Math.max(m,v.num||v.id||0),0);if(!d.ne)d.ne=d.entradas.reduce((m,e)=>Math.max(m,e.num||e.id||0),0);return d}
 function carregar(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.produtos))return normalizar(x)}catch(e){}return vazio()}
 let D=carregar(),sujo=false,tGrav=0;
-function gravar(){clearTimeout(tGrav);if(!sujo)return;sujo=false;try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast("Não foi possível salvar: memória cheia. Faça um backup.")}}
+function gravar(){clearTimeout(tGrav);if(!sujo)return;sujo=false;try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast("Não foi possível salvar: memória cheia. Faça um backup.")}try{NV.mudou()}catch(e){}}
 function salvar(){sujo=true;clearTimeout(tGrav);tGrav=setTimeout(gravar,300)}
 addEventListener("pagehide",gravar);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")gravar()});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-const novoId=()=>D.seq++;
+let ultId=0;const novoId=()=>{let t=Date.now()*1000+Math.floor(Math.random()*1000);if(t<=ultId)t=ultId+1;ultId=t;return t};
+const nV=v=>v.num||v.id,nE=e=>e.num||e.id;
+// ---------- nuvem ----------
+let redesenharDepois=false;
+function redesenharNuvem(){const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&$("#app").contains(a)){redesenharDepois=true;return}desenharTopo();T[tela]()}
+document.addEventListener("focusout",()=>{if(redesenharDepois){redesenharDepois=false;setTimeout(redesenharNuvem,60)}});
+async function backupAntesNuvem(){if(!D.produtos.length&&!D.vendas.length&&!D.clientes.length)return;const nome=`natalia-backup-${hojeISO()}-${String(Date.now()).slice(-6)}.json`,txt=JSON.stringify({...D,fotos:Object.fromEntries(Fotos.m),xmls:await XmlDb.tudo()});const B=window.Android;if(B&&B.backupAuto)B.backupAuto(nome,txt);else await baixar(nome,txt,"application/json")}
+const NV=Nuvem({D:()=>D,vazio,salvarDados:()=>{salvar();gravar()},
+ fotos:{get:id=>Fotos.m.get(id),set:(id,d)=>Fotos.set(id,d,true),ids:()=>[...Fotos.m.keys()]},
+ xml:{get:k=>XmlDb.get(k),set:(k,v)=>XmlDb.set(k,v,true),del:k=>XmlDb.del(k,true),chaves:()=>XmlDb.chaves()},
+ async trocarPorVazio(locais){await backupAntesNuvem();const f=D.fiscal,n=vazio();for(const k of locais)n.fiscal[k]=f[k];D=n;indexar();carrinho=[];sujo=true;gravar();await Fotos.limpar(true);await XmlDb.limpar(true)},
+ recebido(){indexar();sujo=true;gravar();redesenharNuvem()},
+ aoEstado(){if(F.open&&$("#nvst"))A.nuvem();else if(tela==="mais"&&!F.open)T.mais()}});
 let mP=new Map(),mC=new Map(),nP=new Map(),cP=new Map(),mF=new Map();
 function indexar(){mP=new Map();nP=new Map();cP=new Map();for(const p of D.produtos){mP.set(p.id,p);nP.set(p.id,norm([p.nome,p.codigo,p.tamanho].join(" ")));cP.set(p.id,catDe(p))}mC=new Map(D.clientes.map(c=>[c.id,c]));mF=new Map(D.fornecedores.map(f=>[f.id,f]))}
 indexar();
@@ -496,9 +511,9 @@ const Fotos={m:new Map(),u:new Map(),db:null,
   catch(e){this.db=null;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("natalia-foto-"))this.m.set(+k.slice(13),localStorage.getItem(k))}}catch(e2){}}},
  tx(modo,fn){return new Promise((res,rej)=>{const t=this.db.transaction("f",modo),r=fn(t.objectStore("f"));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})},
  url(id){let u=this.u.get(id);if(u)return u;const d=this.m.get(id);if(!d)return null;try{const[h,b]=d.split(","),bin=atob(b),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);u=URL.createObjectURL(new Blob([a],{type:h.slice(5).split(";")[0]}))}catch(e){u=d}this.u.set(id,u);return u},
- async set(id,d){const u=this.u.get(id);if(u&&u.startsWith("blob:"))URL.revokeObjectURL(u);this.u.delete(id);if(d)this.m.set(id,d);else this.m.delete(id);
+ async set(id,d,remoto){if(!remoto)NV.arquivo("foto",id,d);const u=this.u.get(id);if(u&&u.startsWith("blob:"))URL.revokeObjectURL(u);this.u.delete(id);if(d)this.m.set(id,d);else this.m.delete(id);
   try{if(this.db)await this.tx("readwrite",s=>d?s.put(d,id):s.delete(id));else if(d)localStorage.setItem("natalia-foto-"+id,d);else localStorage.removeItem("natalia-foto-"+id)}catch(e){toast("Sem espaço para guardar a foto")}},
- async limpar(){for(const id of [...this.m.keys()])await this.set(id,null)}};
+ async limpar(remoto){for(const id of [...this.m.keys()])await this.set(id,null,remoto)}};
 function lerFoto(arq){return new Promise((res,rej)=>{const u=URL.createObjectURL(arq),im=new Image();im.onload=()=>{const W=420,H=420,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d"),s=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s;g.fillStyle="#fff";g.fillRect(0,0,W,H);g.drawImage(im,(W-w)/2,(H-h)/2,w,h);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",.76))};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
 function thumb(p,mini){const cls=mini?"th mini":"th";if(p&&p.id){const f=Fotos.url(p.id);if(f)return `<span class="${cls} foto"><img src="${f}" alt="" decoding="async"></span>`}const k=p?(p.id&&cP.get(p.id))||catDe(p):"outros",[a,b]=corCat(k);return `<span class="${cls}" style="--sw:${a};--si:${b}">${PECAS[k]}</span>`}
 function avatar(c){const[a,b]=PAL[hash(c.nome)%PAL.length];return `<span class="av" style="--sw:${a};--si:${b}">${esc(iniciais(c.nome))}</span>`}
@@ -639,34 +654,34 @@ function finalizar(f){const{desc,tot}=calc();
  if(venda.pag==="Fiado"&&!venda.cliente){toast("No fiado, escolha o cliente");const i=$("#cbusca");if(i)i.focus();return false}
  const rec=venda.pag==="Dinheiro"?cent(f.get("rec")):0;if(rec&&rec<tot){toast("O valor recebido é menor que o total");return false}
  const nfce=!!venda.nfce&&fiscalPronto(),doc=nfce?NF.dig(f.get("cpf")||""):"";if(doc&&!(NF.cpfOk(doc)||NF.cnpjOk(doc))){toast("CPF/CNPJ da nota inválido");$("#ccpfi").focus();return false}
- D.nv=(D.nv||0)+1;const v={id:D.nv,data:new Date().toISOString(),itens:carrinho.map(i=>({...i})),cliente:venda.cliente,pag:venda.pag,desconto:desc,total:tot};
+ D.nv=(D.nv||0)+1;const v={id:novoId(),num:D.nv,data:new Date().toISOString(),itens:carrinho.map(i=>({...i})),cliente:venda.cliente,pag:venda.pag,desconto:desc,total:tot};
  if(venda.pag==="Crédito"&&+f.get("parc")>1)v.parcelas=+f.get("parc");if(rec)v.recebido=rec;const obs=(f.get("obs")||"").trim();if(obs)v.obs=obs;
- for(const i of v.itens){const p=i.pid&&prod(i.pid);if(p)p.estoque-=i.qtd}
+ for(const i of v.itens){const p=i.pid&&prod(i.pid);if(p)NV.mexerEstoque(p,-i.qtd)}
  D.vendas.push(v);salvar();gravar();carrinho=[];qBusca="";
  if(tela==="vender")T.vender();desenharTopo();concluida(v);if(nfce){const c=v.cliente&&cli(v.cliente);emitirUI(v,{mod:65,dest:doc?{doc,nome:c?c.nome:""}:null})}return false}
 function concluida(v){const c=v.cliente&&cli(v.cliente),r=resumoHoje(),meta=D.loja.meta||0,bateu=meta&&r.t>=meta&&r.t-v.total<meta;
- folha("Venda nº "+v.id,`<div class="sucesso"><div class="ok-anim">${ic.check}</div><h3>${bateu?"Meta do dia batida!":"Venda feita"}</h3><div class="tot-grande"><b>${R(v.total)}</b><span class="mut">${esc(pagTxt(v))}${c?" · "+esc(c.nome):""}</span></div>${v.recebido?`<div class="troco" style="margin-top:12px">Troco: <b class="t-ok">${R(v.recebido-v.total)}</b></div>`:""}</div>
+ folha("Venda nº "+nV(v),`<div class="sucesso"><div class="ok-anim">${ic.check}</div><h3>${bateu?"Meta do dia batida!":"Venda feita"}</h3><div class="tot-grande"><b>${R(v.total)}</b><span class="mut">${esc(pagTxt(v))}${c?" · "+esc(c.nome):""}</span></div>${v.recebido?`<div class="troco" style="margin-top:12px">Troco: <b class="t-ok">${R(v.recebido-v.total)}</b></div>`:""}</div>
  <div id="stnota" data-venda="${v.id}"></div>
  <div class="acoes"><button type="button" class="btn sec" data-a="zap" data-id="${v.id}">${ic.zap} WhatsApp</button><button type="button" class="btn sec" data-a="imprimir" data-id="${v.id}">${ic.print} Recibo</button></div>
  <div class="acoes" style="margin-top:10px"><button type="button" class="btn grande largo" data-a="fechar">Nova venda</button></div>`,{aoFechar:()=>{const b=$("#busca");if(b&&matchMedia("(pointer:fine)").matches)b.focus()}})}
 const vendaPorId=id=>D.vendas.find(x=>x.id===id);
 A.imprimir=(id,b)=>imprimirVenda(vendaPorId(id),b&&b.dataset.f);
-function textoRecibo(v){const c=v.cliente&&cli(v.cliente);return `*${D.loja.nome}*\nVenda nº ${v.id} · ${dataHora(v.data)}\n\n`+v.itens.map(i=>`${i.qtd}x ${i.nome} — ${R(i.qtd*i.preco)}`).join("\n")+(v.desconto?`\nDesconto: −${R(v.desconto)}`:"")+`\n\n*Total: ${R(v.total)}*\nPagamento: ${pagTxt(v)}`+(v.pag==="Fiado"&&c?`\nSaldo em aberto: ${R(saldo(c.id))}`:"")+`\n\n${D.loja.rodape||"Obrigada pela preferência! 💕"}`}
+function textoRecibo(v){const c=v.cliente&&cli(v.cliente);return `*${D.loja.nome}*\nVenda nº ${nV(v)} · ${dataHora(v.data)}\n\n`+v.itens.map(i=>`${i.qtd}x ${i.nome} — ${R(i.qtd*i.preco)}`).join("\n")+(v.desconto?`\nDesconto: −${R(v.desconto)}`:"")+`\n\n*Total: ${R(v.total)}*\nPagamento: ${pagTxt(v)}`+(v.pag==="Fiado"&&c?`\nSaldo em aberto: ${R(saldo(c.id))}`:"")+`\n\n${D.loja.rodape||"Obrigada pela preferência! 💕"}`}
 A.zap=id=>{const v=vendaPorId(id),c=v.cliente&&cli(v.cliente);abrir(`https://wa.me/${telZap(c&&c.tel)}?text=${encodeURIComponent(textoRecibo(v))}`)};
-function reciboHTML(v){const c=v.cliente&&cli(v.cliente);return `<div class="cupom"><div class="c-cab"><b>${esc(D.loja.nome)}</b>${D.loja.end?`<span class="mut">${esc(D.loja.end)}</span>`:""}${D.loja.tel?`<span class="mut">${esc(D.loja.tel)}</span>`:""}${D.loja.doc?`<span class="mut">CNPJ/CPF ${esc(D.loja.doc)}</span>`:""}</div><div class="c-meta">Venda nº ${v.id} · ${dataHora(v.data)}</div>
+function reciboHTML(v){const c=v.cliente&&cli(v.cliente);return `<div class="cupom"><div class="c-cab"><b>${esc(D.loja.nome)}</b>${D.loja.end?`<span class="mut">${esc(D.loja.end)}</span>`:""}${D.loja.tel?`<span class="mut">${esc(D.loja.tel)}</span>`:""}${D.loja.doc?`<span class="mut">CNPJ/CPF ${esc(D.loja.doc)}</span>`:""}</div><div class="c-meta">Venda nº ${nV(v)} · ${dataHora(v.data)}</div>
  <table>${v.itens.map(i=>`<tr><td>${i.qtd}× ${esc(i.nome)}</td><td class="num">${R(i.qtd*i.preco)}</td></tr>`).join("")}${v.desconto?`<tr><td>Desconto</td><td class="num">−${R(v.desconto)}</td></tr>`:""}<tr class="c-tot"><td>Total</td><td class="num">${R(v.total)}</td></tr></table>
  <div class="c-meta">${esc(pagTxt(v))}${c?" · "+esc(c.nome):""}</div>${v.recebido?`<div class="c-meta">Recebido ${R(v.recebido)} · Troco ${R(v.recebido-v.total)}</div>`:""}${v.obs?`<div class="c-meta">Obs.: ${esc(v.obs)}</div>`:""}${v.cancelada?`<div class="c-canc">VENDA CANCELADA</div>`:""}
  <div class="c-rod"><i>${esc(D.loja.rodape||"Obrigada pela preferência!")}</i><br>Documento sem valor fiscal</div></div>`}
-function recibo(id){const v=vendaPorId(id);if(!v)return;const n=notaDaVenda(v),emite=!v.cancelada&&cfgF().ativo&&(!n||["cancelada","inutilizada"].includes(n.status));folha("Venda nº "+v.id,reciboHTML(v)+(n?`<div id="stnota" data-venda="${v.id}">${stNotaHTML(n)}</div>`:"")+(emite?`<div class="acoes"><button type="button" class="btn claro" data-a="emitirNfce" data-id="${v.id}">${ic.recibo} Emitir NFC-e</button><button type="button" class="btn claro" data-a="emitirNfe" data-id="${v.id}">${ic.recibo} Emitir NF-e</button></div>`:"")+`<div class="acoes"><button type="button" class="btn sec" data-a="zap" data-id="${v.id}">${ic.zap} WhatsApp</button><button type="button" class="btn sec" data-a="imprimir" data-id="${v.id}">${ic.print} Imprimir</button></div><div class="acoes c"><button type="button" class="link" data-a="imprimir" data-id="${v.id}" data-f="${D.loja.impressao==="a4"?"80":"a4"}">${D.loja.impressao==="a4"?"Imprimir cupom 80 mm":"Imprimir em folha A4"}</button>${v.cancelada?"":`<button type="button" class="link perigo" data-a="cancelarVenda" data-id="${v.id}">Cancelar esta venda</button>`}</div>`)}
+function recibo(id){const v=vendaPorId(id);if(!v)return;const n=notaDaVenda(v),emite=!v.cancelada&&cfgF().ativo&&(!n||["cancelada","inutilizada"].includes(n.status));folha("Venda nº "+nV(v),reciboHTML(v)+(n?`<div id="stnota" data-venda="${v.id}">${stNotaHTML(n)}</div>`:"")+(emite?`<div class="acoes"><button type="button" class="btn claro" data-a="emitirNfce" data-id="${v.id}">${ic.recibo} Emitir NFC-e</button><button type="button" class="btn claro" data-a="emitirNfe" data-id="${v.id}">${ic.recibo} Emitir NF-e</button></div>`:"")+`<div class="acoes"><button type="button" class="btn sec" data-a="zap" data-id="${v.id}">${ic.zap} WhatsApp</button><button type="button" class="btn sec" data-a="imprimir" data-id="${v.id}">${ic.print} Imprimir</button></div><div class="acoes c"><button type="button" class="link" data-a="imprimir" data-id="${v.id}" data-f="${D.loja.impressao==="a4"?"80":"a4"}">${D.loja.impressao==="a4"?"Imprimir cupom 80 mm":"Imprimir em folha A4"}</button>${v.cancelada?"":`<button type="button" class="link perigo" data-a="cancelarVenda" data-id="${v.id}">Cancelar esta venda</button>`}</div>`)}
 A.recibo=id=>recibo(id);
-function cancelarV(v){v.cancelada=true;v.canceladaEm=new Date().toISOString();for(const i of v.itens){const p=i.pid&&prod(i.pid);if(p)p.estoque+=i.qtd}salvar()}
+function cancelarV(v){v.cancelada=true;v.canceladaEm=new Date().toISOString();for(const i of v.itens){const p=i.pid&&prod(i.pid);if(p)NV.mexerEstoque(p,i.qtd)}salvar()}
 A.cancelarVenda=async id=>{const v=vendaPorId(id),n=notaDaVenda(v);
  if(n&&["autorizada","contingencia"].includes(n.status)){const prazo=n.mod===65?30*6e4:24*36e5,dentro=n.status==="contingencia"||Date.now()-new Date(n.dhAut||n.dhEmi).getTime()<prazo;
-  if(dentro){pedirJust(`Cancelar venda nº ${v.id}`,`A ${nomeNota(n)} desta venda também será cancelada na SEFAZ e as peças voltam para o estoque.`,"Cancelar venda e nota",async j=>{await cancelarNota(n,j);cancelarV(v);toast("Venda e nota canceladas");atualizar()});return}
+  if(dentro){pedirJust(`Cancelar venda nº ${nV(v)}`,`A ${nomeNota(n)} desta venda também será cancelada na SEFAZ e as peças voltam para o estoque.`,"Cancelar venda e nota",async j=>{await cancelarNota(n,j);cancelarV(v);toast("Venda e nota canceladas");atualizar()});return}
   if(!await perguntar(`O prazo para cancelar a ${nomeNota(n)} já passou, então ela continua valendo (fale com seu contador). Cancelar só a venda no app? As peças voltam para o estoque.`,"Cancelar só a venda",true))return}
- else if(!await perguntar(`Cancelar a venda nº ${v.id} de ${R(v.total)}? As peças voltam para o estoque.`,"Cancelar venda",true))return;
+ else if(!await perguntar(`Cancelar a venda nº ${nV(v)} de ${R(v.total)}? As peças voltam para o estoque.`,"Cancelar venda",true))return;
  cancelarV(v);fechar();toast("Venda cancelada");atualizar()};
-const linhaHist=v=>{const c=v.cliente&&cli(v.cliente),i0=v.itens[0]||{},p0=i0.pid&&prod(i0.pid);return `<button type="button" class="linha" data-a="recibo" data-id="${v.id}">${thumb(p0||{nome:i0.nome||""},1)}<span class="grow"><span class="l1">${c?esc(c.nome):"Venda nº "+v.id}</span><span class="l2">${dataHora(v.data)} · ${esc(pagTxt(v))} · ${plural(v.itens.reduce((s,i)=>s+i.qtd,0),"peça","peças")}</span></span>${v.cancelada?`<span class="bdg bad">cancelada</span>`:(n=>!n?"":n.status==="autorizada"?`<span class="bdg info">${NOME_MOD[n.mod]}</span>`:["contingencia","rejeitada","erro","processando"].includes(n.status)?`<span class="bdg warn">nota pendente</span>`:"")(notaDaVenda(v))}<span class="preco">${R(v.total)}</span></button>`};
+const linhaHist=v=>{const c=v.cliente&&cli(v.cliente),i0=v.itens[0]||{},p0=i0.pid&&prod(i0.pid);return `<button type="button" class="linha" data-a="recibo" data-id="${v.id}">${thumb(p0||{nome:i0.nome||""},1)}<span class="grow"><span class="l1">${c?esc(c.nome):"Venda nº "+nV(v)}</span><span class="l2">${dataHora(v.data)} · ${esc(pagTxt(v))} · ${plural(v.itens.reduce((s,i)=>s+i.qtd,0),"peça","peças")}</span></span>${v.cancelada?`<span class="bdg bad">cancelada</span>`:(n=>!n?"":n.status==="autorizada"?`<span class="bdg info">${NOME_MOD[n.mod]}</span>`:["contingencia","rejeitada","erro","processando"].includes(n.status)?`<span class="bdg warn">nota pendente</span>`:"")(notaDaVenda(v))}<span class="preco">${R(v.total)}</span></button>`};
 A.vendasHoje=()=>{const h=hojeISO(),vs=[];for(let i=D.vendas.length-1;i>=0;i--){if(dia(D.vendas[i])!==h)break;vs.push(D.vendas[i])}const r=resumoHoje();
  folha("Vendas de hoje",`<div class="destaque"><span>Total de hoje</span><b>${R(r.t)}</b><span class="var">${plural(r.n,"venda","vendas")}${r.n?" · ticket médio "+R(Math.round(r.t/r.n)):""}</span></div>${vs.length?`<div class="card lista">${vs.map(linhaHist).join("")}</div>`:`<div class="vazio"><div class="ilu">${ic.bag}</div><b>Nenhuma venda ainda</b><p>Quando vender, ela aparece aqui.</p></div>`}`)};
 
@@ -786,8 +801,9 @@ aplicarTema();try{matchMedia("(prefers-color-scheme: dark)").addEventListener("c
 const TEMAS={auto:"Automática (igual ao aparelho)",light:"Clara",dark:"Escura"};
 const itemAj=(a,i,t,sub,x="")=>`<button type="button" class="aj ${x}" data-a="${a}"><span class="ai">${i}</span><span class="grow"><b>${t}</b><small>${sub}</small></span><span class="seta" aria-hidden="true">›</span></button>`;
 T.mais=()=>{const atras=backupAtrasado(),f=cfgF(),pend=f.ativo?NF.pendencias(f,65).length+(f.cert?0:1):0;
- $("#app").innerHTML=`${atras?`<div class="aviso">${ic.alerta}<span>${D.ultBackup?"Último backup em "+dm(D.ultBackup)+".":"Você ainda não fez backup."} Os dados ficam só neste aparelho.</span><button type="button" class="btn" data-a="backup">Fazer</button></div>`:""}
- <div class="grupo-aj" style="margin-top:4px"><h3>Loja</h3><div class="card">${itemAj("loja",ic.bag,"Dados da loja",esc([D.loja.nome,D.loja.tel].filter(Boolean).join(" · ")))}
+ $("#app").innerHTML=`${atras?`<div class="aviso">${ic.alerta}<span>${D.ultBackup?"Último backup em "+dm(D.ultBackup)+".":"Você ainda não fez backup."}${NV.ligada()?"":" Os dados ficam só neste aparelho."}</span><button type="button" class="btn" data-a="backup">Fazer</button></div>`:""}
+ <div class="grupo-aj" style="margin-top:4px"><h3>Nuvem</h3><div class="card">${itemAj("nuvem",ic.nuvem,"Celular, computador e site",resumoNuvem())}</div></div>
+ <div class="grupo-aj"><h3>Loja</h3><div class="card">${itemAj("loja",ic.bag,"Dados da loja",esc([D.loja.nome,D.loja.tel].filter(Boolean).join(" · ")))}
  <button type="button" class="aj" data-a="ir" data-t="fiscal"><span class="ai">${ic.recibo}</span><span class="grow"><b>Nota fiscal</b><small>${!f.ativo?"Desligada":pend?`<span class="t-warn">Falta configurar</span>`:ehHomolog()?"NFC-e e NF-e · em teste":"NFC-e e NF-e · valendo"}</small></span><span class="seta" aria-hidden="true">›</span></button>
  ${itemAj("meta",ic.chart,"Meta do dia",D.loja.meta?R(D.loja.meta)+" por dia":"Sem meta")}${itemAj("aparencia",ic.tema,"Aparência",TEMAS[tema])}</div></div>
  <div class="grupo-aj"><h3>Seus dados</h3><div class="card">${itemAj("backup",ic.download,"Fazer backup",D.ultBackup?"Último em "+dm(D.ultBackup):"Guarde no Drive, WhatsApp ou e-mail")}
@@ -795,7 +811,7 @@ T.mais=()=>{const atras=backupAtrasado(),f=cfgF(),pend=f.ativo?NF.pendencias(f,6
  ${itemAj("planilhas",ic.percent,"Planilhas","Importar peças e exportar para o Excel")}
  <label class="aj" for="arqdb"><span class="ai">${ic.db}</span><span class="grow"><b>Trazer do programa antigo</b><small>Arquivo gestao.db do Gestão Comercial</small></span><span class="seta" aria-hidden="true">›</span></label><input type="file" id="arqdb" accept=".db,.sqlite,application/octet-stream" class="vh"></div>
  <p class="dica" style="margin:8px 4px 0">${plural(D.produtos.length,"peça","peças")} · ${plural(D.clientes.length,"cliente","clientes")} · ${plural(D.vendas.length,"venda","vendas")} · ${plural(D.notas.length,"nota","notas")}${Fotos.m.size?" · "+plural(Fotos.m.size,"foto","fotos"):""}. O app também guarda sozinho um backup por dia na memória do aparelho.</p></div>
- <div class="grupo-aj"><h3>Cuidado</h3><div class="card">${itemAj("apagarTudo",ic.lixo,"Apagar todos os dados","Remove tudo deste aparelho","perigo")}</div></div>
+ <div class="grupo-aj"><h3>Cuidado</h3><div class="card">${itemAj("apagarTudo",ic.lixo,"Apagar todos os dados",NV.ligada()?"Remove de todos os aparelhos e do site":"Remove tudo deste aparelho","perigo")}</div></div>
  <p class="rodape">${esc(D.loja.nome)} · versão ${VERSAO}</p>`;
  $("#arq").onchange=e=>{restaurar(e.target.files[0]);e.target.value=""};$("#arqdb").onchange=e=>{importarDb(e.target.files[0]);e.target.value=""}};
 A.loja=()=>folha("Dados da loja",`<p class="mut">Aparece na saudação, no recibo e no WhatsApp. Os dados da nota fiscal ficam em Ajustes › Nota fiscal.</p><div class="campos"><div><label for="ln">Nome da loja</label><input id="ln" name="nome" value="${esc(D.loja.nome)}"></div><div><label for="ld">Seu nome</label><input id="ld" name="dona" value="${esc(D.loja.dona)}" placeholder="Para o “Bom dia”"></div></div><div class="campos"><div><label for="lt">Telefone</label><input id="lt" name="tel" type="tel" value="${esc(D.loja.tel)}"></div><div><label for="ldoc">CNPJ / CPF</label><input id="ldoc" name="doc" value="${esc(D.loja.doc)}" placeholder="Opcional"></div></div><label for="le">Endereço</label><input id="le" name="end" value="${esc(D.loja.end)}"><label for="li">Recibo impresso</label><select id="li" name="impressao"><option value="80" ${D.loja.impressao!=="a4"?"selected":""}>Cupom 80 mm</option><option value="a4" ${D.loja.impressao==="a4"?"selected":""}>Folha A4</option></select><label for="lr">Mensagem no fim do recibo</label><input id="lr" name="rodape" value="${esc(D.loja.rodape)}" placeholder="Obrigada pela preferência!"><div class="acoes"><button class="btn grande largo">Salvar</button></div>`,{aoEnviar:f=>{Object.assign(D.loja,{nome:f.get("nome").trim()||"Natália Modas",dona:f.get("dona").trim(),tel:f.get("tel").trim(),end:f.get("end").trim(),rodape:f.get("rodape").trim(),doc:f.get("doc").trim(),impressao:f.get("impressao")});salvar();toast("Dados da loja salvos");atualizar()}});
@@ -804,9 +820,56 @@ A.tema=(_,b)=>{tema=b.dataset.t;try{localStorage.setItem("natalia-tema",tema)}ca
 A.planilhas=()=>folha("Planilhas",`<p class="mut">Traga peças de uma planilha do Excel ou leve seus dados para o Excel.</p><div class="card lista">${itemAj("importar",ic.upload,"Importar peças","De um arquivo .xlsx ou .csv")}${itemAj("expProdutos",ic.download,"Baixar peças","Lista com preço, custo e estoque")}${itemAj("expClientes",ic.download,"Baixar clientes","Com saldo do fiado")}${itemAj("expVendas",ic.download,"Baixar vendas","Todas as vendas")}${itemAj("expForn",ic.download,"Baixar fornecedores","Com o total comprado")}</div>`);
 A.backup=async()=>{gravar();const ok=await baixar(`natalia-backup-${hojeISO()}.json`,JSON.stringify({...D,fotos:Object.fromEntries(Fotos.m),xmls:await XmlDb.tudo()}),"application/json");if(ok){D.ultBackup=hojeISO();salvar();toast("Backup feito");atualizar()}};
 function restaurar(arq){if(!arq)return;const r=new FileReader();r.onload=async()=>{let x;try{x=JSON.parse(r.result);if(!Array.isArray(x.produtos)||!Array.isArray(x.vendas))throw 0}catch(e){toast("Esse arquivo não é um backup válido");return}
- if(!await perguntar(`Restaurar o backup com ${plural(x.produtos.length,"peça","peças")} e ${plural(x.vendas.length,"venda","vendas")}? Os dados atuais deste aparelho serão substituídos.`,"Restaurar",true))return;
+ if(!await perguntar(`Restaurar o backup com ${plural(x.produtos.length,"peça","peças")} e ${plural(x.vendas.length,"venda","vendas")}? ${NV.ligada()?"Os dados atuais serão substituídos neste aparelho, nos outros conectados e no site.":"Os dados atuais deste aparelho serão substituídos."}`,"Restaurar",true))return;
  const fotos=x.fotos||{},xmls=x.xmls||{},cert=D.fiscal.cert;D=normalizar(x);D.fiscal.cert=cert;indexar();salvar();gravar();carrinho=[];await Fotos.limpar();for(const[k,v]of Object.entries(fotos))await Fotos.set(+k,v);for(const[k,v]of Object.entries(xmls))await XmlDb.set(k,v);toast("Backup restaurado");atualizar()};r.readAsText(arq)}
-A.apagarTudo=async()=>{if(!await perguntar("Apagar TODAS as peças, clientes e vendas deste aparelho?","Apagar tudo",true))return;if(!await perguntar("Tem certeza? Isso não pode ser desfeito.","Sim, apagar",true))return;const cert=D.fiscal.cert;D=vazio();D.fiscal.cert=cert;indexar();salvar();gravar();carrinho=[];await Fotos.limpar();await XmlDb.limpar();toast("Dados apagados");atualizar()};
+A.apagarTudo=async()=>{if(!await perguntar(NV.ligada()?"Apagar TODAS as peças, clientes e vendas? A nuvem está ligada: apaga também nos outros aparelhos e no site.":"Apagar TODAS as peças, clientes e vendas deste aparelho?","Apagar tudo",true))return;if(!await perguntar("Tem certeza? Isso não pode ser desfeito.","Sim, apagar",true))return;const cert=D.fiscal.cert;D=vazio();D.fiscal.cert=cert;indexar();salvar();gravar();carrinho=[];await Fotos.limpar();await XmlDb.limpar();toast("Dados apagados");atualizar()};
+
+
+// ---------- tela da nuvem ----------
+const quando=t=>{const d=Math.round((Date.now()-t)/60000);return d<1?"agora há pouco":d<60?`há ${d} min`:dataHora(new Date(t).toISOString())};
+function resumoNuvem(){const s=NV.estado;if(!NV.ligada())return s.tipo==="entrar"?`<span class="t-warn">Entre de novo na conta</span>`:"Desligada · os dados ficam só neste aparelho";
+ if(s.tipo==="erro")return `<span class="t-bad">Com problema: ${esc(s.msg)}</span>`;if(s.tipo==="offline")return `<span class="t-warn">Sem internet${s.pendentes?" · "+plural(s.pendentes,"alteração esperando","alterações esperando"):""}</span>`;
+ return "Ligada · "+(s.ultima?"atualizado "+quando(s.ultima):"sincronizando…")}
+const SITE=(window.NUVEM_CFG||{}).site||"";
+A.nuvem=()=>{const s=NV.estado;
+ if(!NV.configurada()){folha("Nuvem",`<p class="mut">Com a nuvem ligada, o que você faz no celular aparece no computador e no site (e o contrário). Precisa de um projeto grátis no <b>Supabase</b>: crie em supabase.com, rode o arquivo <b>supabase.sql</b> no SQL Editor e copie aqui o endereço e a chave pública (Project Settings › API).</p>
+  <label for="nvu">Endereço do projeto (Project URL)</label><input id="nvu" name="u" inputmode="url" placeholder="https://xxxx.supabase.co" value="${esc(s.url)}">
+  <label for="nvc">Chave pública (anon ou publishable)</label><input id="nvc" name="c" placeholder="eyJ… ou sb_publishable_…" value="${esc(s.chave)}">
+  <div class="acoes"><button class="btn grande largo">Continuar</button></div>`,{aoEnviar:fd=>{const u=String(fd.get("u")||"").trim(),c=String(fd.get("c")||"").trim();if(!/^(https:\/\/[^\s/]+|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)/.test(u)){toast("Cole o endereço que começa com https://");return false}if(c.length<20){toast("Cole a chave pública do projeto");return false}NV.configurar(u,c);A.nuvem();return false}});return}
+ if(!NV.ligada()){folha("Nuvem",`<p class="mut">Entre com o e-mail e a senha da loja. Use a <b>mesma conta</b> no celular, no computador e no site.${s.tipo==="entrar"&&s.msg?`</p><div class="aviso">${ic.alerta}<span>${esc(s.msg)}</span></div><p>`:""}</p>
+  <label for="nve">E-mail</label><input id="nve" name="e" type="email" inputmode="email" autocomplete="username" value="${esc(s.email||"")}">
+  <label for="nvs">Senha</label><input id="nvs" name="s" type="password" autocomplete="current-password" placeholder="pelo menos 6 caracteres">
+  <div class="acoes"><button class="btn grande largo" id="nvok">Entrar</button></div><div class="acoes c"><button type="button" class="link" data-a="nvCriar">Primeira vez? Criar a conta da loja</button>${s.fixa?"":`<button type="button" class="link" data-a="nvTrocar">Trocar projeto</button>`}</div>`,{aoEnviar:fd=>{conectarNuvem(()=>NV.entrar(String(fd.get("e")||""),String(fd.get("s")||"")));return false}});return}
+ const outros=s.aparelhos.filter(a=>a&&a.nome);
+ folha("Nuvem",`<div id="nvst"><div class="row" style="margin-bottom:12px"><span class="av" style="--sw:var(--ok2);--si:var(--ok)">${ic.nuvem}</span><span class="grow"><span class="l1">${esc(s.email||"Conta da loja")}</span><span class="l2">${resumoNuvem()}</span></span></div>
+  ${s.tipo==="erro"?`<div class="aviso bad">${ic.alerta}<span>${esc(s.msg)}</span></div>`:""}
+  <p class="mut">Tudo que você faz aqui vai para a nuvem em segundos e aparece nos outros aparelhos e no site. Sem internet, o app guarda e envia depois.</p>
+  <label for="nvn">Nome deste aparelho</label><input id="nvn" value="${esc(s.nome)}" maxlength="40">
+  ${outros.length?`<h3 style="margin:18px 0 6px">Outros aparelhos</h3><div class="card lista">${outros.map(a=>`<div class="linha"><span class="grow"><span class="l1">${esc(a.nome)}</span><span class="l2">${a.visto?"visto "+quando(Date.parse(a.visto)):""}${a.cert?" · emite nota (série "+(a.s65||1)+")":""}</span></span></div>`).join("")}</div>`:""}
+  ${SITE?`<p class="dica" style="margin:14px 2px 0">Site: <a href="${esc(SITE)}" data-a="nvSite">${esc(SITE.replace(/^https:\/\//,""))}</a></p>`:""}
+  <div class="acoes"><button type="button" class="btn grande largo" data-a="nvAgora">Sincronizar agora</button></div>
+  <div class="acoes c"><button type="button" class="link perigo" data-a="nvSair">Desconectar este aparelho</button></div></div>`);
+ const n=$("#nvn");if(n)n.onchange=()=>{NV.renomear(n.value);toast("Nome salvo")}};
+A.nvSite=(_,b)=>abrir(b.getAttribute("href"));
+A.nvTrocar=()=>{NV.configurar("","");A.nuvem()};
+A.nvAgora=async()=>{toast("Sincronizando…");await NV.ciclo();const s=NV.estado;toast(s.tipo==="ok"?"Tudo em dia":s.msg||"Não foi possível agora");if(F.open&&$("#nvst"))A.nuvem()};
+A.nvSair=async()=>{if(!await perguntar("Desconectar este aparelho da nuvem? Os dados continuam aqui, mas param de ir e vir dos outros aparelhos.","Desconectar",true))return;await NV.sair();fechar();toast("Nuvem desligada neste aparelho");atualizar()};
+A.nvCriar=()=>{const e=$("#nve"),s=$("#nvs");if(!e||!s)return;if(!e.value.trim()||s.value.length<6){toast("Digite o e-mail e uma senha com pelo menos 6 caracteres");return}
+ conectarNuvem(async()=>{if(!await NV.criarConta(e.value,s.value)){folha("Confirme o e-mail",`<p class="mut">Mandamos uma mensagem para <b>${esc(e.value.trim())}</b>. Abra, toque no link de confirmação e volte aqui para entrar.</p><div class="acoes"><button type="button" class="btn grande largo" data-a="nuvem">Já confirmei, entrar</button></div>`);return "parar"}})};
+let nvOcupado=false;
+async function conectarNuvem(fazer){if(nvOcupado)return;nvOcupado=true;const b=$("#nvok");if(b){b.disabled=true;b.textContent="Entrando…"}
+ try{if(await fazer()==="parar")return;const sit=await NV.situacao();
+  if(sit==="escolher"){folha("Juntar com a nuvem",`<p class="mut">A nuvem já tem dados da loja e este aparelho também. Escolha qual fica:</p>
+   <div class="card lista"><button type="button" class="aj" data-a="nvBaixar"><span class="ai">${ic.download}</span><span class="grow"><b>Usar os dados da nuvem</b><small>Este aparelho fica igual aos outros. Antes, o app guarda um backup do que está aqui.</small></span><span class="seta" aria-hidden="true">›</span></button>
+   <button type="button" class="aj perigo" data-a="nvEnviar"><span class="ai">${ic.upload}</span><span class="grow"><b>Enviar os dados deste aparelho</b><small>Substitui o que está na nuvem, nos outros aparelhos e no site.</small></span><span class="seta" aria-hidden="true">›</span></button></div>`);return}
+  await ligarNuvem(sit==="vazia"?"enviar":"baixar")}
+ catch(e){toast(e.message||"Não foi possível conectar")}
+ finally{nvOcupado=false;const b2=$("#nvok");if(b2){b2.disabled=false;b2.textContent="Entrar"}}}
+async function ligarNuvem(modo){folha("Nuvem",`<div class="vazio"><b>${modo==="enviar"?"Enviando os dados para a nuvem…":"Trazendo os dados da nuvem…"}</b><p>Pode levar alguns segundos. Não feche o app.</p></div>`);
+ try{await NV.ligar(modo);if(NV.ajustarSeries())toast("Este aparelho passou a usar outra série de nota, diferente dos outros");else toast("Nuvem ligada");atualizar();A.nuvem()}
+ catch(e){toast(e.message||"Não foi possível ligar a nuvem");A.nuvem()}}
+A.nvBaixar=()=>ligarNuvem("baixar");
+A.nvEnviar=async()=>{if(!await perguntar("Substituir TUDO que está na nuvem (e nos outros aparelhos e no site) pelos dados deste aparelho?","Substituir",true))return;ligarNuvem("enviar")};
 
 // ---------- impressão ----------
 function imprimirHTML(html,a4){const el=$("#impressao");el.className=a4?"a4":"";el.innerHTML=html;document.body.classList.add("imp");const fim=()=>{document.body.classList.remove("imp");el.className=""};
@@ -823,13 +886,13 @@ T.vendas=()=>{$("#app").innerHTML=`<div class="chips">${PERIODOS.map(([k,n])=>`<
  const b=$("#bv");let t=0;b.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{qV=b.value;limV=50;listaVendas()},120)};listaVendas()};
 function filtrarVendas(){const[ini,fim]=intervalo(perV),ws=norm(qV).trim().split(/\s+/).filter(Boolean),r=[];
  for(let i=D.vendas.length-1;i>=0;i--){const v=D.vendas[i],d=dia(v);if(d<ini||d>fim)continue;if(pagV==="canc"?!v.cancelada:pagV&&v.pag!==pagV)continue;
-  if(ws.length){const c=v.cliente&&cli(v.cliente),t=norm([v.id,c&&c.nome,v.obs,...v.itens.map(x=>x.nome)].join(" "));if(!ws.every(w=>t.includes(w)))continue}r.push(v)}return r}
+  if(ws.length){const c=v.cliente&&cli(v.cliente),t=norm([nV(v),c&&c.nome,v.obs,...v.itens.map(x=>x.nome)].join(" "));if(!ws.every(w=>t.includes(w)))continue}r.push(v)}return r}
 function listaVendas(){const el=$("#lv");if(!el)return;const l=filtrarVendas(),ok=l.filter(v=>!v.cancelada),tot=ok.reduce((s,v)=>s+v.total,0);
  el.innerHTML=`<div class="secao"><h3>${pagV==="canc"?plural(l.length,"cancelada","canceladas"):plural(ok.length,"venda","vendas")+" · "+R(tot)}</h3>${l.length?`<button type="button" class="link" data-a="csvV">Exportar planilha</button>`:""}</div>${l.length?`<div class="card lista">${l.slice(0,limV).map(linhaHist).join("")}</div>${l.length>limV?`<div class="acoes"><button type="button" class="btn sec largo" data-a="maisV">Mostrar mais ${l.length-limV}</button></div>`:""}`:`<div class="vazio card"><div class="ilu">${ic.recibo}</div><b>Nenhuma venda aqui</b><p>Mude o período, a forma de pagamento ou a busca.</p></div>`}`}
 A.perV=(_,b)=>{perV=b.dataset.p;limV=50;T.vendas()};
 A.pagV=(_,b)=>{pagV=b.dataset.p;limV=50;T.vendas()};
 A.maisV=()=>{limV+=200;listaVendas()};
-function csvVendas(lista,nome){const l=[["Nº","Data","Cliente","Pagamento","Itens","Desconto","Total","Situação","Observação"]];for(const v of lista)l.push([v.id,new Date(v.data).toLocaleString("pt-BR"),cli(v.cliente)?.nome||"",pagTxt(v),v.itens.map(i=>i.qtd+"x "+i.nome).join(" | "),dinp(v.desconto),dinp(v.total),v.cancelada?"cancelada":"ok",v.obs||""]);baixarCsv(nome,l)}
+function csvVendas(lista,nome){const l=[["Nº","Data","Cliente","Pagamento","Itens","Desconto","Total","Situação","Observação"]];for(const v of lista)l.push([nV(v),new Date(v.data).toLocaleString("pt-BR"),cli(v.cliente)?.nome||"",pagTxt(v),v.itens.map(i=>i.qtd+"x "+i.nome).join(" | "),dinp(v.desconto),dinp(v.total),v.cancelada?"cancelada":"ok",v.obs||""]);baixarCsv(nome,l)}
 A.csvV=()=>csvVendas(filtrarVendas().reverse(),"vendas");
 
 // ---------- CAIXA ----------
@@ -868,7 +931,7 @@ function listaEntradas(){const el=$("#le");if(!el)return;
  {const l=D.entradas.slice().reverse();el.innerHTML=l.length?`<div class="card lista">${l.slice(0,limE).map(linhaEnt).join("")}</div>${l.length>limE?`<div class="acoes"><button type="button" class="btn sec largo" data-a="maisE">Mostrar mais ${l.length-limE}</button></div>`:""}`:`<div class="vazio card"><div class="ilu">${ic.truck}</div><b>Nenhuma entrada ainda</b><p>Quando chegar mercadoria, lance aqui: soma no estoque e atualiza o custo das peças.</p></div>`;return}
 }
 function movimentos(pid){const m=[];
- for(const v of D.vendas)for(const i of v.itens)if(i.pid===pid){m.push({d:v.data,q:-i.qtd,t:"Venda nº "+v.id,v:v.id});if(v.cancelada)m.push({d:v.canceladaEm||v.data,q:i.qtd,t:"Venda nº "+v.id+" cancelada",v:v.id})}
+ for(const v of D.vendas)for(const i of v.itens)if(i.pid===pid){m.push({d:v.data,q:-i.qtd,t:"Venda nº "+nV(v),v:v.id});if(v.cancelada)m.push({d:v.canceladaEm||v.data,q:i.qtd,t:"Venda nº "+nV(v)+" cancelada",v:v.id})}
  for(const e of D.entradas)for(const i of e.itens)if(i.pid===pid){m.push({d:e.data,q:i.qtd,t:"Entrada"+(e.fornNome?" · "+e.fornNome:""),e:e.id});if(e.cancelada)m.push({d:e.canceladaEm||e.data,q:-i.qtd,t:"Entrada cancelada",e:e.id})}
  for(const a of D.ajustes)if(a.pid===pid)m.push({d:a.data,q:a.qtd,t:"Ajuste · "+a.motivo});
  m.sort((a,b)=>b.d.localeCompare(a.d));let s=prod(pid).estoque;for(const x of m){x.s=s;s-=x.q}return{m,ini:s}}
@@ -876,11 +939,11 @@ A.histProduto=id=>{const p=prod(id);if(!p)return;const{m,ini}=movimentos(id);
  folha("Histórico do estoque",`<div class="perfil">${thumb(p,1)}<div class="grow"><b style="font:600 20px/1.2 var(--fd);display:block">${esc(nomeTam(p))}</b><span class="mut">${p.estoque} em estoque agora</span></div></div>
  <div class="barra-acoes" style="margin-top:14px"><button type="button" class="btn sec" data-a="chegou" data-id="${id}">+ Chegou mercadoria</button><button type="button" class="btn claro" data-a="corrigir" data-id="${id}">Corrigir estoque</button></div>
  <div class="card">${m.slice(0,200).map(x=>{const tag=x.v?`button type="button" data-a="recibo" data-id="${x.v}"`:x.e?`button type="button" data-a="verEntrada" data-id="${x.e}"`:"div";return `<${tag} class="mov"><span><b>${esc(x.t)}</b><span class="mut">${dataHora(x.d)}</span></span><span class="q ${x.q>0?"t-ok":"t-bad"}">${x.q>0?"+":""}${x.q}</span><span class="s">fica ${x.s}</span></${tag.split(" ")[0]}>`}).join("")}<div class="mov"><span><b>Estoque inicial</b></span><span class="q">${ini}</span><span class="s"></span></div></div>`)};
-function ajustar(p,novo,motivo){const d=novo-p.estoque;if(!d)return;D.ajustes.push({id:novoId(),data:new Date().toISOString(),pid:p.id,qtd:d,motivo});p.estoque=novo;salvar()}
+function ajustar(p,novo,motivo){const d=novo-p.estoque;if(!d)return;D.ajustes.push({id:novoId(),data:new Date().toISOString(),pid:p.id,qtd:d,motivo});NV.mexerEstoque(p,d);salvar()}
 A.chegou=id=>{const p=prod(id);folha("Chegou mercadoria",`<p class="mut">${esc(nomeTam(p))} · tem ${p.estoque} agora</p><div class="campos"><div><label for="gq">Quantas chegaram</label><input id="gq" name="q" type="number" inputmode="numeric" min="1" value="1"></div><div><label for="gc">Custo de cada</label><input id="gc" name="c" inputmode="decimal" value="${dinp(p.custo)}" placeholder="0,00"></div></div><p class="dica">Nota com várias peças ou com fornecedor? Use Peças → Entradas → Chegou mercadoria.</p><div class="acoes"><button class="btn grande largo">Somar ao estoque</button></div>`,{aoEnviar:f=>{const q=parseInt(f.get("q"))||0,c=cent(f.get("c"));if(q<1){toast("Informe a quantidade");return false}lancarEntrada({forn:null,doc:"",obs:"",data:new Date().toISOString(),itens:[{pid:id,nome:nomeTam(p),qtd:q,custo:c||p.custo||0}],atc:c>0});toast(`+${q} no estoque de ${p.nome}`);atualizar()}})};
 A.corrigir=id=>{const p=prod(id);folha("Corrigir estoque",`<p class="mut">${esc(nomeTam(p))} · o sistema diz ${p.estoque}</p><label for="kq">Quantas peças tem de verdade?</label><div class="passo"><button type="button" data-a="passo" data-d="-1" aria-label="Menos">−</button><input id="kq" name="q" type="number" inputmode="numeric" value="${p.estoque}"><button type="button" data-a="passo" data-d="1" aria-label="Mais">+</button></div><label for="km">Motivo</label><select id="km" name="m">${["Contagem do estoque","Peça com defeito","Perda ou furto","Troca","Brinde","Outro"].map(x=>`<option>${x}</option>`).join("")}</select><div class="acoes"><button class="btn grande largo">Salvar correção</button></div>`,{aoEnviar:f=>{const n=parseInt(f.get("q"));if(isNaN(n)||n<0){toast("Informe a quantidade");return false}ajustar(p,n,f.get("m"));toast("Estoque corrigido");atualizar()}})};
-function lancarEntrada(e){D.ne=(D.ne||0)+1;const f=e.forn&&forn(e.forn);const x={id:D.ne,data:e.data,forn:e.forn||null,fornNome:f?f.nome:"",doc:e.doc||"",obs:e.obs||"",itens:e.itens.map(i=>({pid:i.pid,nome:i.nome,qtd:i.qtd,custo:i.custo})),total:e.itens.reduce((s,i)=>s+i.qtd*i.custo,0)};
- for(const i of x.itens){const p=prod(i.pid);if(p){p.estoque+=i.qtd;if(e.atc&&i.custo>0)p.custo=i.custo}}D.entradas.push(x);D.entradas.sort((a,b)=>a.data.localeCompare(b.data));salvar();gravar();return x}
+function lancarEntrada(e){D.ne=(D.ne||0)+1;const f=e.forn&&forn(e.forn);const x={id:novoId(),num:D.ne,data:e.data,forn:e.forn||null,fornNome:f?f.nome:"",doc:e.doc||"",obs:e.obs||"",itens:e.itens.map(i=>({pid:i.pid,nome:i.nome,qtd:i.qtd,custo:i.custo})),total:e.itens.reduce((s,i)=>s+i.qtd*i.custo,0)};
+ for(const i of x.itens){const p=prod(i.pid);if(p){NV.mexerEstoque(p,i.qtd);if(e.atc&&i.custo>0)p.custo=i.custo}}D.entradas.push(x);D.entradas.sort((a,b)=>a.data.localeCompare(b.data));salvar();gravar();return x}
 A.novaEntrada=(_,_b,pre)=>{ent={forn:null,itens:pre||[]};
  folha("Entrada de mercadoria",`<label>Fornecedor</label><div id="efor"></div>
  <div class="campos"><div><label for="edoc">Nº da nota</label><input id="edoc" name="doc" placeholder="Opcional"></div><div><label for="edt">Data</label><input id="edt" name="data" type="date" value="${hojeISO()}" max="${hojeISO()}"></div></div>
@@ -913,11 +976,11 @@ A.entFornNovo=()=>{const nome=$("#efb").value.trim();if(!nome)return;const f={id
 const listaRepor=()=>D.produtos.filter(p=>p.estoque<=minimo(p)).sort((a,b)=>a.estoque-b.estoque||col.compare(a.nome,b.nome));
 A.entradaRepor=()=>A.novaEntrada(0,null,listaRepor().map(p=>({pid:p.id,nome:nomeTam(p),qtd:sugestao(p),custo:p.custo||0})));
 A.verEntrada=id=>{const e=D.entradas.find(x=>x.id===id);if(!e)return;const f=e.forn&&forn(e.forn);
- folha("Entrada nº "+e.id,`<p class="mut">${dataHora(e.data)} · ${esc(f?f.nome:e.fornNome||"Sem fornecedor")}${e.doc?" · nota "+esc(e.doc):""}</p>${e.cancelada?`<p class="t-bad" style="font-weight:800">Entrada cancelada</p>`:""}
+ folha("Entrada nº "+nE(e),`<p class="mut">${dataHora(e.data)} · ${esc(f?f.nome:e.fornNome||"Sem fornecedor")}${e.doc?" · nota "+esc(e.doc):""}</p>${e.cancelada?`<p class="t-bad" style="font-weight:800">Entrada cancelada</p>`:""}
  <table class="tabela"><tr><th>Peça</th><th class="num">Qtd</th><th class="num">Custo</th><th class="num">Total</th></tr>${e.itens.map(i=>`<tr><td>${esc(i.nome)}</td><td class="num">${i.qtd}</td><td class="num">${R(i.custo)}</td><td class="num">${R(i.qtd*i.custo)}</td></tr>`).join("")}<tr><td colspan="3"><b>Total</b></td><td class="num"><b>${R(e.total)}</b></td></tr></table>${e.obs?`<p class="mut">Obs.: ${esc(e.obs)}</p>`:""}
  ${e.cancelada?"":`<div class="acoes c"><button type="button" class="link perigo" data-a="cancelarEntrada" data-id="${e.id}">Cancelar esta entrada</button></div>`}`)};
 A.cancelarEntrada=async id=>{const e=D.entradas.find(x=>x.id===id),falta=e.itens.find(i=>{const p=prod(i.pid);return p&&p.estoque<i.qtd});if(falta){toast(`Não dá: ${falta.nome} só tem ${prod(falta.pid).estoque} no estoque (parte já foi vendida). Corrija o estoque antes.`);return}
- if(!await perguntar(`Cancelar a entrada nº ${e.id}? As peças saem do estoque.`,"Cancelar entrada",true))return;for(const i of e.itens){const p=prod(i.pid);if(p)p.estoque-=i.qtd}e.cancelada=true;e.canceladaEm=new Date().toISOString();salvar();fechar();toast("Entrada cancelada");atualizar()};
+ if(!await perguntar(`Cancelar a entrada nº ${nE(e)}? As peças saem do estoque.`,"Cancelar entrada",true))return;for(const i of e.itens){const p=prod(i.pid);if(p)NV.mexerEstoque(p,-i.qtd)}e.cancelada=true;e.canceladaEm=new Date().toISOString();salvar();fechar();toast("Entrada cancelada");atualizar()};
 A.reporCsv=()=>baixarCsv("reposicao",[["Peça","Tamanho","Código","Tem","Mínimo","Comprar","Custo"],...listaRepor().map(p=>[p.nome,p.tamanho||"",p.codigo||"",p.estoque,minimo(p),sugestao(p),dinp(p.custo)])]);
 A.reporImp=()=>imprimirHTML(docImp("Lista de reposição","",`<table><tr><th>Peça</th><th>Código</th><th class="num">Tem</th><th class="num">Mínimo</th><th class="num">Comprar</th></tr>${listaRepor().map(p=>`<tr><td>${esc(nomeTam(p))}</td><td>${esc(p.codigo||"")}</td><td class="num">${p.estoque}</td><td class="num">${minimo(p)}</td><td class="num"><b>${sugestao(p)}</b></td></tr>`).join("")}</table>`),true);
 A.reajuste=()=>{const cats=[...new Set(cP.values())];
@@ -982,7 +1045,7 @@ A.zapForn=id=>abrir(`https://wa.me/${telZap(forn(id).tel)}`);
 // ---------- clientes: pagamentos e extrato ----------
 A.verPag=id=>{const p=D.pagamentos.find(x=>x.id===id);if(!p)return;const c=cli(p.cliente);folha("Pagamento",`<div class="saldo"><span><span class="mut" style="font-weight:800">${esc(c?c.nome:"")}</span><br><span class="mut">${dataHora(p.data)} · ${esc(p.forma)}</span></span><b class="num ${p.estornado?"risc":"t-ok"}">${R(p.valor)}</b></div>${p.estornado?`<p class="t-bad" style="font-weight:800">Pagamento estornado: o valor voltou para o saldo da cliente.</p>`:`<div class="acoes c"><button type="button" class="link perigo" data-a="estornar" data-id="${id}">Estornar (desfazer este pagamento)</button></div>`}<div class="acoes"><button type="button" class="btn claro largo" data-a="verCliente" data-id="${p.cliente}">Voltar para a cliente</button></div>`)};
 A.estornar=async id=>{const p=D.pagamentos.find(x=>x.id===id);if(!await perguntar(`Estornar o pagamento de ${R(p.valor)}? O valor volta a ficar em aberto.`,"Estornar",true))return;p.estornado=true;p.estornadoEm=new Date().toISOString();salvar();toast("Pagamento estornado");atualizar();verCliente(p.cliente)};
-A.extrato=id=>{const c=cli(id),ls=[...D.vendas.filter(v=>v.cliente===id&&v.pag==="Fiado"&&!v.cancelada).map(v=>({d:v.data,t:"Compra nº "+v.id+": "+v.itens.map(i=>i.qtd+"x "+i.nome).join(", "),v:v.total})),...D.pagamentos.filter(p=>p.cliente===id&&!p.estornado).map(p=>({d:p.data,t:"Pagamento ("+p.forma+")",v:-p.valor}))].sort((a,b)=>a.d.localeCompare(b.d));let s=0;
+A.extrato=id=>{const c=cli(id),ls=[...D.vendas.filter(v=>v.cliente===id&&v.pag==="Fiado"&&!v.cancelada).map(v=>({d:v.data,t:"Compra nº "+nV(v)+": "+v.itens.map(i=>i.qtd+"x "+i.nome).join(", "),v:v.total})),...D.pagamentos.filter(p=>p.cliente===id&&!p.estornado).map(p=>({d:p.data,t:"Pagamento ("+p.forma+")",v:-p.valor}))].sort((a,b)=>a.d.localeCompare(b.d));let s=0;
  imprimirHTML(docImp("Extrato de "+c.nome,c.tel||"",`<table><tr><th>Data</th><th>Descrição</th><th class="num">Valor</th><th class="num">Saldo</th></tr>${ls.map(x=>{s+=x.v;return `<tr><td>${new Date(x.d).toLocaleDateString("pt-BR")}</td><td>${esc(x.t)}</td><td class="num">${x.v<0?"−":""}${R(Math.abs(x.v))}</td><td class="num">${R(s)}</td></tr>`}).join("")}<tr><td colspan="3"><b>Saldo em aberto</b></td><td class="num"><b>${R(Math.max(0,s))}</b></td></tr></table>`),true)};
 
 // ---------- trazer dados do programa antigo (gestao.db) ----------
@@ -1037,9 +1100,11 @@ const XmlDb={db:null,
  async abrir(){if(!this.db)this.db=await new Promise((res,rej)=>{const r=indexedDB.open("natalia-notas",1);r.onupgradeneeded=()=>r.result.createObjectStore("x");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});return this.db},
  async op(modo,fn){const db=await this.abrir();return new Promise((res,rej)=>{const t=db.transaction("x",modo),r=fn(t.objectStore("x"));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})},
  get(k){return this.op("readonly",s=>s.get(k))},
- set(k,v){return this.op("readwrite",s=>s.put(v,k))},
+ set(k,v,remoto){if(!remoto)NV.arquivo("xml",k,v);return this.op("readwrite",s=>s.put(v,k))},
+ del(k,remoto){if(!remoto)NV.arquivo("xml",k,null);return this.op("readwrite",s=>s.delete(k))},
+ async chaves(){try{return await this.op("readonly",s=>s.getAllKeys())}catch(e){return[]}},
  async tudo(){try{const ks=await this.op("readonly",s=>s.getAllKeys()),vs=await this.op("readonly",s=>s.getAll());return Object.fromEntries(ks.map((k,i)=>[k,vs[i]]))}catch(e){return{}}},
- async limpar(){try{await this.op("readwrite",s=>s.clear())}catch(e){}}};
+ async limpar(remoto){try{if(!remoto)for(const k of await this.chaves())NV.arquivo("xml",k,null);await this.op("readwrite",s=>s.clear())}catch(e){}}};
 async function guardarXml(chave,xml,mes){await XmlDb.set(chave,xml);if(temNativo())nativo("salvarXml",{nome:(mes||hojeISO().slice(0,7))+"/"+chave+".xml",xml}).catch(()=>{})}
 
 async function soap(mod,serv,corpo,tempo){const[s,m]=NF.SERV[serv],url=NF.ws(cfgF(),mod,serv);return(await nativo("soap",{url,servico:s,metodo:m,corpo,tempo:tempo||30000})).xml}
@@ -1054,7 +1119,7 @@ async function emitirNota(v,{mod=65,dest=null,nota=null}={}){
  if(!f.cert)throw new Error("Escolha o certificado digital A1 em Ajustes › Nota fiscal.");
  if(f.cert.validade&&f.cert.validade<Date.now())throw new Error("O certificado digital venceu. Renove e escolha o novo em Ajustes › Nota fiscal.");
  let n=nota;
- if(!n){n={id:novoId(),venda:v.id,mod,serie:+f["s"+mod],n:+f["n"+mod],amb:+f.amb===1?1:2,criada:new Date().toISOString()};f["n"+mod]=n.n+1;D.notas.push(n);v.nota=n.id}
+ if(!n){n={id:novoId(),disp:NV.disp(),venda:v.id,mod,serie:+f["s"+mod],n:+f["n"+mod],amb:+f.amb===1?1:2,criada:new Date().toISOString()};f["n"+mod]=n.n+1;D.notas.push(n);v.nota=n.id}
  n.status="processando";n.motivo="";if(dest!==null)n.dest=dest;salvar();gravar();mostrarStNota(n);
  const base={mod:n.mod,serie:n.serie,nNF:n.n,itens:itensFiscais(v),desconto:v.desconto,pags:[{forma:v.pag,valor:v.recebido||v.total}],troco:v.recebido?v.recebido-v.total:0,dest:n.dest||null};
  const gerar=async tpEmis=>{const x=NF.montar(f,{...base,tpEmis,dhCont:tpEmis===9?NF.dataHora():undefined});const a=await nativo("assinar",{xml:x.xml,tag:"infNFe"});let xml=a.xml;
@@ -1086,7 +1151,7 @@ async function aplicarRetorno(n,xml,r){
 
 /** Manda as notas que ficaram em contingência ou processando. */
 async function transmitirPendentes(avisar){
- if(FX.ocupado||!temNativo())return;const l=D.notas.filter(n=>n.status==="contingencia"||(n.status==="processando"&&n.chave&&Date.now()-new Date(n.criada).getTime()>60000));if(!l.length){if(avisar)toast("Nenhuma nota pendente");return}
+ if(FX.ocupado||!temNativo())return;const l=D.notas.filter(n=>(!n.disp||n.disp===NV.disp())&&(n.status==="contingencia"||(n.status==="processando"&&n.chave&&Date.now()-new Date(n.criada).getTime()>60000)));if(!l.length){if(avisar)toast("Nenhuma nota pendente");return}
  FX.ocupado=true;let ok=0,falha="";
  try{for(const n of l){try{const xml=await XmlDb.get(n.chave);if(!xml)continue;
    if(n.status==="processando"&&n.nRec)await aplicarRetorno(n,xml,NF.lerAutorizacao(await soap(n.mod,"ret",NF.consRecibo(n.amb,n.nRec))));
@@ -1133,7 +1198,7 @@ A.verNota=async id=>{const n=notaPorId(id);if(!n)return;const v=vendaPorId(n.ven
  ${d?`<div class="danfe-ver">${d}</div>`:""}
  <div class="acoes">${d?`<button type="button" class="btn" data-a="impNota" data-id="${n.id}">${ic.print} Imprimir</button><button type="button" class="btn sec" data-a="xmlNota" data-id="${n.id}">${ic.download} XML</button>`:""}
  ${["rejeitada","erro"].includes(n.status)?`<button type="button" class="btn" data-a="refazerNota" data-id="${n.id}">Tentar de novo</button>`:""}${["contingencia","processando"].includes(n.status)?`<button type="button" class="btn" data-a="transmitir">Transmitir agora</button>`:""}</div>
- <div class="acoes c">${v?`<button type="button" class="link" data-a="recibo" data-id="${v.id}">Ver a venda nº ${v.id}</button>`:""}${n.chave&&n.status!=="erro"?`<button type="button" class="link" data-a="consNota" data-id="${n.id}">Consultar na SEFAZ</button>`:""}${podeCanc?`<button type="button" class="link perigo" data-a="cancNota" data-id="${n.id}">Cancelar nota</button>`:""}${["rejeitada","erro"].includes(n.status)?`<button type="button" class="link perigo" data-a="inutNota" data-id="${n.id}">Desistir e inutilizar o número</button>`:""}</div>
+ <div class="acoes c">${v?`<button type="button" class="link" data-a="recibo" data-id="${v.id}">Ver a venda nº ${nV(v)}</button>`:""}${n.chave&&n.status!=="erro"?`<button type="button" class="link" data-a="consNota" data-id="${n.id}">Consultar na SEFAZ</button>`:""}${podeCanc?`<button type="button" class="link perigo" data-a="cancNota" data-id="${n.id}">Cancelar nota</button>`:""}${["rejeitada","erro"].includes(n.status)?`<button type="button" class="link perigo" data-a="inutNota" data-id="${n.id}">Desistir e inutilizar o número</button>`:""}</div>
  ${n.status==="autorizada"&&!podeCanc?`<p class="dica" style="text-align:center">O prazo para cancelar (${n.mod===65?"30 minutos":"24 horas"}) já passou. Fale com seu contador.</p>`:""}`)};
 A.impNota=async id=>{const n=notaPorId(id),d=await danfeDe(n);if(d)imprimirHTML(d,n.mod===55)};
 A.xmlNota=async id=>{const n=notaPorId(id),xml=await XmlDb.get(n.chave),canc=await XmlDb.get(n.chave+"-canc");if(!xml){toast("XML não encontrado neste aparelho");return}
@@ -1150,10 +1215,10 @@ A.inutNota=id=>{const n=notaPorId(id);pedirJust("Inutilizar nº "+n.n,"Avisa a S
 
 // emitir a partir da venda (recibo)
 A.emitirNfce=async id=>{const v=vendaPorId(id);concluidaNota(v);await emitirUI(v,{mod:65,dest:v.cliente&&cli(v.cliente)&&cli(v.cliente).doc&&(NF.cpfOk(cli(v.cliente).doc)||NF.cnpjOk(cli(v.cliente).doc))?{doc:NF.dig(cli(v.cliente).doc),nome:cli(v.cliente).nome}:null})};
-function concluidaNota(v){folha("Venda nº "+v.id,`<div id="stnota" data-venda="${v.id}"></div><div class="acoes"><button type="button" class="btn grande largo" data-a="fechar">Fechar</button></div>`)}
+function concluidaNota(v){folha("Venda nº "+nV(v),`<div id="stnota" data-venda="${v.id}"></div><div class="acoes"><button type="button" class="btn grande largo" data-a="fechar">Fechar</button></div>`)}
 A.emitirNfe=id=>{const v=vendaPorId(id),c=v.cliente&&cli(v.cliente),e=Object.assign({doc:c&&c.doc||"",nome:c&&c.nome||"",email:c&&c.email||"",fone:c&&c.tel||"",indIE:9},c&&c.fiscal||{});
  const ufs=Object.keys(NF.UFS).sort();
- const f=folha("NF-e da venda nº "+v.id,`<p class="mut">Nota com os dados completos do comprador (para empresas ou quando o cliente pedir). Valor ${R(v.total)}.</p>
+ const f=folha("NF-e da venda nº "+nV(v),`<p class="mut">Nota com os dados completos do comprador (para empresas ou quando o cliente pedir). Valor ${R(v.total)}.</p>
  <div class="campos"><div><label for="nd">CPF ou CNPJ *</label><input id="nd" name="doc" inputmode="numeric" value="${esc(e.doc)}"></div><div><label for="nie">Contribuinte de ICMS?</label><select id="nie" name="indIE"><option value="9" ${+e.indIE===9?"selected":""}>Não (pessoa física)</option><option value="1" ${+e.indIE===1?"selected":""}>Sim, tem IE</option><option value="2" ${+e.indIE===2?"selected":""}>Isento de IE</option></select></div></div>
  <label for="nn">Nome / razão social *</label><input id="nn" name="nome" value="${esc(e.nome)}"><label for="ni" id="nil">Inscrição estadual</label><input id="ni" name="ie" inputmode="numeric" value="${esc(e.ie)}">
  <div class="campos"><div><label for="ncep">CEP *</label><input id="ncep" name="cep" inputmode="numeric" value="${esc(e.cep)}"></div><div><label>&nbsp;</label><button type="button" class="btn sec largo" data-a="cepDest">Buscar CEP</button></div></div>
@@ -1220,7 +1285,7 @@ const CRTS=[["1","Simples Nacional"],["4","MEI"],["2","Simples Nacional · exces
 T.fiscal=()=>{const f=cfgF(),c=f.cert,venc=c&&c.validade?Math.ceil((c.validade-Date.now())/864e5):null,pend=NF.pendencias(f,65),sn=NF.simples(f),ufs=Object.keys(NF.UFS).sort();
  $("#app").innerHTML=`<form id="ffis" autocomplete="off" novalidate>
  <div class="card bloco" style="margin-top:0"><div class="nota-opc" style="margin:0;background:none;padding:0"><span class="grow"><b>Emitir nota fiscal</b><span>${f.ativo?(c&&!pend.length?(ehHomolog()?"Ligada · em teste (homologação)":"Ligada · valendo (produção)"):"Ligada, mas falta configurar"):"Desligada"}</span></span><button type="button" class="troca ${f.ativo?"on":""}" data-a="fisAtivo" role="switch" aria-checked="${f.ativo}" aria-label="Emitir nota fiscal"></button></div>
- ${f.ativo&&pend.length?`<div class="aviso" style="margin:14px 0 0;align-items:flex-start">${ic.alerta}<span>Falta: ${pend.map(esc).join(" ")}</span></div>`:""}
+ ${f.ativo&&pend.length?`<div class="aviso" style="margin:14px 0 0;align-items:flex-start">${ic.alerta}<span>Falta: ${pend.map(esc).join(" ")}</span></div>`:""}${f.ativo?NV.conflitosSerie().map(x=>`<div class="aviso bad" style="margin:14px 0 0;align-items:flex-start">${ic.alerta}<span>${esc(x.nome)} também usa a série ${x.serie} da ${x.mod===65?"NFC-e":"NF-e"}. Cada aparelho precisa de uma série diferente (os números se repetiriam): mude a série aqui embaixo.</span></div>`).join(""):""}${f.ativo&&NV.ligada()&&!c?`<p class="dica" style="margin:12px 2px 0">Com a nuvem ligada, a configuração vale para todos os aparelhos, mas o certificado e a série são de cada um: instale o certificado também aqui.</p>`:""}
  ${f.ativo?`<div class="nota-opc"><span class="grow"><b>Emitir NFC-e em toda venda</b><span>Dá para desligar na hora de cobrar</span></span><button type="button" class="troca ${f.sempre?"on":""}" data-a="fisSempre" role="switch" aria-checked="${f.sempre}" aria-label="Emitir em toda venda"></button></div>`:""}</div>
  <div class="card bloco"><h2>Certificado digital A1</h2>${c?`<div class="row"><span class="av" style="--sw:var(--ok2);--si:var(--ok)">${ic.check}</span><span class="grow"><span class="l1">${esc(c.titular||"Certificado")}</span><span class="l2">CNPJ ${esc(NF.fmtDoc(c.cnpj))} · ${venc!==null?(venc<0?`<span class="t-bad">venceu</span>`:`vale até ${new Date(c.validade).toLocaleDateString("pt-BR")}`):""}</span></span></div>${venc!==null&&venc<=30?`<div class="aviso bad" style="margin:12px 0 0">${ic.alerta}<span>${venc<0?"O certificado venceu.":`Vence em ${plural(venc,"dia","dias")}.`} Renove com a certificadora.</span></div>`:""}`:`<p class="mut">É o arquivo .pfx (ou .p12) que a certificadora entregou, com a senha. Ele fica guardado só neste aparelho, com a senha protegida.</p>`}
   <div class="acoes"><label class="btn ${c?"sec":""}" for="pfx" style="margin:0">${ic.upload} ${c?"Trocar certificado":"Escolher certificado"}</label><input type="file" id="pfx" accept=".pfx,.p12,application/x-pkcs12" class="vh">${c?`<button type="button" class="btn claro" data-a="fisTestar">Testar SEFAZ</button>`:""}</div>${c?`<div class="acoes c"><button type="button" class="link perigo" data-a="certApagar">Remover certificado</button></div>`:""}</div>
