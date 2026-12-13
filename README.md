@@ -1,7 +1,9 @@
-# Natália Modas: app para Android (versão 7)
+# Natália Modas: app para Android e computador Linux (versão 7)
 
-**Instalar:** [`download/NataliaModas.apk`](download/NataliaModas.apk) → abra no celular e permita instalar.
-O app é só para o celular Android (a versão de computador e o site foram retirados para focar em um app só).
+- **Celular Android:** [`download/NataliaModas.apk`](download/NataliaModas.apk) → abra no celular e permita instalar.
+- **Computador Linux:** [`download/NataliaModas-Linux.tar.xz`](download/NataliaModas-Linux.tar.xz) → extraia
+  (`tar -xJf NataliaModas-Linux.tar.xz`) e rode `NataliaModas/abrir.sh` (se reclamar de "sandbox": `./abrir.sh --no-sandbox`).
+  É o **mesmo app**, com as mesmas telas e funções, **nota fiscal incluída**.
 
 **Cinco seções** na barra de baixo; as que têm mais de uma tela mostram abas no topo:
 
@@ -13,27 +15,33 @@ O app é só para o celular Android (a versão de computador e o site foram reti
 | **Caixa** | Caixa · Vendas · **Notas** · Relatórios | troco, retiradas e fechamento; vendas com cancelamento; notas fiscais; faturamento, lucro e mais vendidas |
 | **Ajustes** | Geral · **Nota fiscal** | dados da loja, meta, aparência, backup/restauração, planilhas, trazer do programa antigo (`gestao.db`); configuração fiscal |
 
-## Nota fiscal no celular (NFC-e modelo 65 e NF-e modelo 55)
+## Nota fiscal (NFC-e modelo 65 e NF-e modelo 55), no celular e no computador
 
 - **Configurar** em *Ajustes › Nota fiscal*: ligar, escolher o certificado **A1** (`.pfx` + senha), dados da empresa
   (com *Buscar CEP*), CSC da NFC-e, séries e próximos números, impostos padrão. *Testar SEFAZ* confere a comunicação.
-  O certificado fica só no celular (pasta interna do app, fora do backup do Google); a senha fica cifrada pelo Android Keystore.
+  O certificado fica só no aparelho: no celular, na pasta interna do app (fora do backup do Google), com a senha cifrada
+  pelo Android Keystore; no Linux, em `~/.config/natalia-modas/fiscal/` (só o seu usuário lê), com a senha cifrada pelo
+  chaveiro do sistema (ou por uma chave local do usuário, se o sistema não tiver chaveiro).
 - **Emitir:** ao cobrar, a chave *Emitir NFC-e* (com CPF/CNPJ opcional). Pelo recibo de uma venda: *Emitir NFC-e* ou
   *Emitir NF-e* (com os dados completos do comprador).
 - **Sem internet:** a NFC-e sai em **contingência offline** e o app transmite sozinho quando a conexão volta.
 - **Caixa › Notas:** DANFE (cupom 80 mm ou A4) para imprimir, XML para compartilhar, consultar na SEFAZ, cancelar
   (30 min NFC-e / 24 h NF-e; cancelar a venda cancela a nota), tentar de novo uma rejeitada, inutilizar números e
   **XMLs do mês para o contador** (um `.zip` com XMLs e resumo em planilha).
-- Os XMLs ficam no app, numa cópia em arquivo no celular (`Android/data/br.natalia.gestao/files/notas`) e dentro do backup.
+- Os XMLs ficam no app, numa cópia em arquivo (celular: `Android/data/br.natalia.gestao/files/notas`; Linux:
+  `Documentos/Natalia Modas/notas`) e dentro do backup. No Linux, "compartilhar" salva o arquivo onde você escolher.
 - Comece em **homologação** (teste). Confirme NCM, CSOSN/CST e CFOP com o contador antes de passar para produção.
 
-Os dados ficam no aparelho (não há servidor). Para trocar de celular use *Ajustes › Fazer backup / Restaurar backup*.
-O app também guarda sozinho um backup por dia.
+Os dados ficam no aparelho (não há servidor). Para trocar de aparelho (ou passar do celular para o computador) use
+*Ajustes › Fazer backup / Restaurar backup*. O app também guarda sozinho um backup por dia (no Linux, em
+`Documentos/Natalia Modas/backups`).
 
 **Código:** a tela é [`web/index.html`](web/index.html); o XML fiscal é montado em [`web/fiscal.js`](web/fiscal.js)
 (endereços da SEFAZ em [`web/sefaz.js`](web/sefaz.js)); a assinatura digital e a conexão com a SEFAZ ficam em
 [`android/src/br/natalia/gestao/Fiscal.kt`](android/src/br/natalia/gestao/Fiscal.kt).
-Para gerar o APK: `android/build.sh` (Android SDK build-tools 35 + kotlinc).
+No Linux, a mesma parte fica em [`pc/linux/fiscal-pc.js`](pc/linux/fiscal-pc.js) (gera exatamente a mesma assinatura)
+e a ponte com a tela em [`pc/linux/main.js`](pc/linux/main.js).
+Para gerar o APK: `android/build.sh` (Android SDK build-tools 35 + kotlinc). Para gerar o Linux: `pc/linux/build.sh` (Electron 45 + npm).
 
 ---
 
