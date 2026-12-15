@@ -1,10 +1,11 @@
 #!/bin/bash
-# Gera o APK (Kotlin) sem Android Studio. Requer kotlinc (KOTLIN_HOME). Requer ANDROID_HOME com build-tools 35 e platform android-34.
+# Builds the APK without Android Studio. Needs kotlinc (KOTLIN_HOME) and ANDROID_HOME with build-tools 35 and platform android-34.
 set -e
 cd "$(dirname "$0")"
 SDK=${ANDROID_HOME:-/opt/android}; BT=$SDK/build-tools/35.0.0; JAR=$SDK/platforms/android-34/android.jar
-rm -rf out && mkdir -p out/classes out/assets
-cp ../web/index.html ../web/fiscal.js ../web/sefaz.js ../web/nuvem.js ../web/nuvem-config.js ../web/icon.svg out/assets/ && cp -r ../web/fonts ../web/lib out/assets/ && mkdir -p out/assets/icp && cp icp/*.crt out/assets/icp/
+rm -rf out && mkdir -p out/classes out/assets/icp
+cp ../web/index.html ../web/fiscal.js ../web/sefaz.js ../web/config.js ../web/sync.js ../web/icon.svg out/assets/ && cp -r ../web/fonts ../web/lib out/assets/
+cp ../fiscal/icp/*.crt out/assets/icp/
 $BT/aapt2 compile --dir res -o out/res.zip
 $BT/aapt2 link -I $JAR --manifest AndroidManifest.xml -o out/base.apk out/res.zip -A out/assets --java out/gen
 KT=${KOTLIN_HOME:-/opt/kotlinc}

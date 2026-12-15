@@ -1,0 +1,3 @@
+bundle/
+*.syso
+windows/app.generated.rc

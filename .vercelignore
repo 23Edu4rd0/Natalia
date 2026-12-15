@@ -1,0 +1,9 @@
+android
+desktop
+download
+src
+tests
+*.sln
+*.bat
+*.sh
+supabase.sql
