@@ -5,7 +5,6 @@ SetCompressorDictSize 128
 !include "MUI2.nsh"
 !define NOME "Natália Modas"
 !define PASTA "NataliaModas"
-!define VERSAO "8.0.0"
 !define DESINST "Software\Microsoft\Windows\CurrentVersion\Uninstall\NataliaModas"
 
 Name "${NOME}"
@@ -22,8 +21,8 @@ VIAddVersionKey "ProductVersion" "${VERSAO}"
 VIAddVersionKey "CompanyName" "${NOME}"
 VIAddVersionKey "LegalCopyright" "${NOME}"
 
-!define MUI_ICON "${APP}\resources\app\icone.ico"
-!define MUI_UNICON "${APP}\resources\app\icone.ico"
+!define MUI_ICON "${ICONE}"
+!define MUI_UNICON "${ICONE}"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\NataliaModas.exe"
 !define MUI_FINISHPAGE_RUN_TEXT "Abrir a ${NOME} agora"
 !insertmacro MUI_PAGE_WELCOME
@@ -37,9 +36,10 @@ Section "Programa"
   ; fecha o programa se estiver aberto (para poder atualizar)
   nsExec::Exec 'taskkill /IM NataliaModas.exe /F'
   Sleep 500
-  RMDir /r "$INSTDIR\resources"
+  ; a versão 8.0 era feita com Electron: tira tudo o que ela deixou (os dados ficam em outra pasta)
+  RMDir /r "$INSTDIR"
   SetOutPath "$INSTDIR"
-  File /r "${APP}\*.*"
+  File "${EXE}"
   WriteUninstaller "$INSTDIR\Desinstalar.exe"
   CreateShortcut "$SMPROGRAMS\${NOME}.lnk" "$INSTDIR\NataliaModas.exe" "" "$INSTDIR\NataliaModas.exe" 0
   CreateShortcut "$DESKTOP\${NOME}.lnk" "$INSTDIR\NataliaModas.exe" "" "$INSTDIR\NataliaModas.exe" 0

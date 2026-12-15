@@ -1,0 +1,27 @@
+#pragma code_page(65001)
+32512 ICON "../icone.ico"
+1 24 "app.manifest"
+1 VERSIONINFO
+FILEVERSION @VV@
+PRODUCTVERSION @VV@
+FILEOS 0x40004
+FILETYPE 0x1
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "041604B0"
+    BEGIN
+      VALUE "CompanyName", "Natália Modas"
+      VALUE "FileDescription", "Natália Modas"
+      VALUE "FileVersion", "@V@"
+      VALUE "InternalName", "NataliaModas"
+      VALUE "OriginalFilename", "NataliaModas.exe"
+      VALUE "ProductName", "Natália Modas"
+      VALUE "ProductVersion", "@V@"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x416, 1200
+  END
+END

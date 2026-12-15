@@ -1,19 +1,53 @@
 #!/bin/sh
-# Gera download/NataliaModas-Linux.tar.xz: Electron com o mesmo app do celular (nota fiscal e nuvem incluídas).
-# Para não baixar o Electron de novo: ELECTRON_ZIP=/caminho/electron-v45.4.1-linux-x64.zip ./build.sh
+# Gera o app de computador para Linux, nativo em Go (sem Electron):
+#   download/NataliaModas-Linux.deb     (Ubuntu, Mint, Debian, Pop!_OS...: instala com dois cliques ou "sudo apt install ./arquivo.deb")
+#   download/NataliaModas-Linux.tar.xz  (qualquer Linux com a WebKitGTK 4.1)
+# Precisa de: Go 1.24+, gcc, libwebkit2gtk-4.1-dev, dpkg-deb.
 set -e
-cd "$(dirname "$0")"
-V=45.4.1
+cd "$(dirname "$0")/.."
+V=$(sed -n 's/^\tversao *= *"\(.*\)"/\1/p' main.go)
+./preparar.sh
 OUT=$(mktemp -d)
-if [ -n "$ELECTRON_ZIP" ]; then cp "$ELECTRON_ZIP" "$OUT/e.zip"
-else curl -sSLf -o "$OUT/e.zip" "https://github.com/electron/electron/releases/download/v$V/electron-v$V-linux-x64.zip"; fi
-mkdir -p "$OUT/NataliaModas" && (cd "$OUT/NataliaModas" && unzip -q ../e.zip)
-A="$OUT/NataliaModas"
-mv "$A/electron" "$A/natalia-modas"
-find "$A/locales" -type f ! -name pt-BR.pak ! -name en-US.pak -delete
-rm -f "$A/LICENSES.chromium.html" "$A/resources/default_app.asar"
-../montar-app.sh "$A/resources/app"
-cp abrir.sh "$A/abrir.sh" && chmod +x "$A/abrir.sh"
-(cd "$OUT" && tar -cf - NataliaModas | xz -9 -T0 > NataliaModas-Linux.tar.xz)
-mkdir -p ../../download && mv "$OUT/NataliaModas-Linux.tar.xz" ../../download/ && rm -rf "$OUT"
-echo "Linux: download/NataliaModas-Linux.tar.xz"
+CGO_ENABLED=1 go build -trimpath -ldflags "-s -w" -o "$OUT/natalia-modas" .
+mkdir -p ../download
+# .deb
+D="$OUT/deb"
+mkdir -p "$D/DEBIAN" "$D/usr/bin" "$D/usr/share/applications" "$D/usr/share/icons/hicolor/512x512/apps"
+cp "$OUT/natalia-modas" "$D/usr/bin/"
+cp icone.png "$D/usr/share/icons/hicolor/512x512/apps/natalia-modas.png"
+cat > "$D/usr/share/applications/natalia-modas.desktop" <<F
+[Desktop Entry]
+Type=Application
+Name=Natália Modas
+Comment=Vendas, estoque, clientes, caixa e nota fiscal
+Exec=natalia-modas
+Icon=natalia-modas
+Terminal=false
+Categories=Office;Finance;
+StartupWMClass=natalia-modas
+F
+cat > "$D/DEBIAN/control" <<F
+Package: natalia-modas
+Version: $V
+Architecture: amd64
+Maintainer: Natália Modas
+Depends: libwebkit2gtk-4.1-0, libc6 (>= 2.34)
+Section: misc
+Priority: optional
+Description: Natália Modas: vendas, estoque, clientes, caixa e nota fiscal
+ O mesmo app do celular, para o computador, com nota fiscal (NFC-e e NF-e)
+ e sincronização pela nuvem.
+F
+chmod 755 "$D/usr/bin/natalia-modas"
+dpkg-deb --root-owner-group -Zxz --build "$D" ../download/NataliaModas-Linux.deb >/dev/null
+# .tar.xz
+T="$OUT/NataliaModas"
+mkdir -p "$T"
+cp "$OUT/natalia-modas" "$T/NataliaModas"
+cp icone.png "$T/icone.png"
+cp linux/instalar.sh "$T/instalar.sh"
+chmod +x "$T/NataliaModas" "$T/instalar.sh"
+(cd "$OUT" && tar -cf - NataliaModas | xz -9 > NataliaModas-Linux.tar.xz)
+mv "$OUT/NataliaModas-Linux.tar.xz" ../download/
+rm -rf "$OUT"
+echo "Linux: download/NataliaModas-Linux.deb e download/NataliaModas-Linux.tar.xz"

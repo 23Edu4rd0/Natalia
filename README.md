@@ -1,12 +1,19 @@
-# Natália Modas: celular, computador (Linux e Windows) e site, tudo ligado (versão 8)
+# Natália Modas: celular, computador (Linux e Windows) e site, tudo ligado (versão 8.1)
 
 - **Celular Android:** [`download/NataliaModas.apk`](download/NataliaModas.apk) → abra no celular e permita instalar.
-- **Windows:** [`download/NataliaModas-Windows.exe`](download/NataliaModas-Windows.exe) → dois cliques. Instala só para o
-  seu usuário, sem pedir administrador, e cria atalhos na área de trabalho e no menu Iniciar. Como o instalador não tem
-  assinatura digital, o Windows pode avisar: clique em *Mais informações › Executar assim mesmo*.
-- **Linux:** [`download/NataliaModas-Linux.tar.xz`](download/NataliaModas-Linux.tar.xz) → `tar -xJf NataliaModas-Linux.tar.xz`
-  e `NataliaModas/abrir.sh`. O `abrir.sh` cria o atalho no menu de aplicativos e põe `--no-sandbox` sozinho quando o sistema exige.
-- **Site:** <https://23edu4rd0.github.io/natalia/> (abre em qualquer navegador, inclusive no celular).
+- **Windows 10 e 11:** [`download/NataliaModas-Windows.exe`](download/NataliaModas-Windows.exe) (3 MB) → dois cliques. Instala só
+  para o seu usuário, sem pedir administrador, e cria atalhos na área de trabalho e no menu Iniciar. Como o instalador não tem
+  assinatura digital, o Windows pode avisar: clique em *Mais informações › Executar assim mesmo*. Usa o WebView2, que já vem
+  no Windows (se faltar, o programa abre a página de download da Microsoft).
+- **Linux (Ubuntu, Mint, Debian, Pop!_OS):** [`download/NataliaModas-Linux.deb`](download/NataliaModas-Linux.deb) → dois cliques,
+  ou `sudo apt install ./NataliaModas-Linux.deb`. Fica no menu de aplicativos.
+  Outros Linux: [`download/NataliaModas-Linux.tar.xz`](download/NataliaModas-Linux.tar.xz) → `tar -xJf NataliaModas-Linux.tar.xz`
+  e `NataliaModas/instalar.sh` (precisa da WebKitGTK 4.1; o `instalar.sh` diz o comando se faltar).
+- **Site:** <https://natalia-modas.vercel.app> (abre em qualquer navegador, inclusive no celular).
+
+O programa de computador é **nativo**, feito em Go: um arquivo só, de ~8 MB, sem Electron. As telas são mostradas pelo
+navegador que já vem no sistema (WebKitGTK no Linux, WebView2 no Windows) e a parte fiscal (certificado, assinatura, SEFAZ)
+usa só a biblioteca padrão do Go.
 
 É o **mesmo app** em todos, com as mesmas telas e funções. A nota fiscal funciona no celular e no computador;
 no site, não (o navegador não consegue usar o certificado A1 com a SEFAZ), mas ele mostra as notas emitidas nos outros aparelhos.
@@ -49,8 +56,8 @@ está aqui*; nos outros, *Baixar da nuvem* (o app guarda um backup do que tinha 
 - **Configurar** em *Ajustes › Nota fiscal*: ligar, escolher o certificado **A1** (`.pfx` + senha), dados da empresa
   (com *Buscar CEP*), CSC da NFC-e, séries e próximos números, impostos padrão. *Testar SEFAZ* confere a comunicação.
   O certificado fica só no aparelho: no celular, na pasta interna do app (fora do backup do Google), com a senha cifrada
-  pelo Android Keystore; no computador, em `~/.config/natalia-modas/fiscal/` (Windows: `%APPDATA%\natalia-modas\fiscal`) (só o seu usuário lê), com a senha cifrada pelo
-  chaveiro do sistema (ou por uma chave local do usuário, se o sistema não tiver chaveiro).
+  pelo Android Keystore; no computador, em `~/.config/natalia-modas/fiscal/` (Windows: `%APPDATA%\natalia-modas\fiscal`), que só o seu usuário lê,
+  com a senha cifrada (no Windows, pela proteção de dados do próprio sistema; no Linux, por uma chave aleatória só do seu usuário).
 - **Emitir:** ao cobrar, a chave *Emitir NFC-e* (com CPF/CNPJ opcional). Pelo recibo de uma venda: *Emitir NFC-e* ou
   *Emitir NF-e* (com os dados completos do comprador).
 - **Sem internet:** a NFC-e sai em **contingência offline** e o app transmite sozinho quando a conexão volta.
@@ -61,17 +68,20 @@ está aqui*; nos outros, *Baixar da nuvem* (o app guarda um backup do que tinha 
   `Documentos/Natalia Modas/notas`) e dentro do backup. No computador, "compartilhar" salva o arquivo onde você escolher.
 - Comece em **homologação** (teste). Confirme NCM, CSOSN/CST e CFOP com o contador antes de passar para produção.
 
-Sem a nuvem, os dados ficam só no aparelho. O backup continua valendo: *Ajustes › Fazer backup / Restaurar backup*
+Sem a nuvem, os dados ficam só no aparelho. **Quem usava a versão 8.0 no computador** (a feita com Electron): antes de
+trocar, faça *Ajustes › Fazer backup* nela e depois *Restaurar backup* na nova, ou ligue a nuvem; o certificado precisa ser
+cadastrado de novo. O backup continua valendo: *Ajustes › Fazer backup / Restaurar backup*
 (restaurar com a nuvem ligada troca os dados de **todos** os aparelhos). O app também guarda sozinho um backup por dia
 (no computador, em `Documentos/Natalia Modas/backups`).
 
 **Código:** a tela é [`web/index.html`](web/index.html); a sincronização, [`web/nuvem.js`](web/nuvem.js) (o banco: [`supabase.sql`](supabase.sql));
 o XML fiscal é montado em [`web/fiscal.js`](web/fiscal.js) (endereços da SEFAZ em [`web/sefaz.js`](web/sefaz.js)); a assinatura
 digital e a conexão com a SEFAZ ficam em [`android/src/br/natalia/gestao/Fiscal.kt`](android/src/br/natalia/gestao/Fiscal.kt).
-No computador, a mesma parte fica em [`pc/fiscal-pc.js`](pc/fiscal-pc.js) (gera exatamente a mesma assinatura) e a ponte com a tela
-em [`pc/main.js`](pc/main.js).
-Gerar: APK com `android/build.sh` (Android SDK build-tools 35 + kotlinc); Linux com `pc/linux/build.sh`; Windows com
-`pc/windows/build.sh` (Electron 45, npm, `makensis`). O site é a pasta `web/` publicada na branch `gh-pages`.
+No computador, a mesma parte fica em [`pc/fiscal/`](pc/fiscal) (Go; gera exatamente a mesma assinatura, com testes em
+`go test ./fiscal`) e a janela com a ponte para a tela em [`pc/main.go`](pc/main.go).
+Gerar: APK com `android/build.sh` (Android SDK build-tools 35 + kotlinc); Linux com `pc/linux/build.sh` (Go 1.24,
+`libwebkit2gtk-4.1-dev`); Windows com `pc/windows/build.sh` (Go 1.24, `mingw-w64`, `makensis`; compila do próprio Linux).
+O site é a pasta `web/` publicada no Vercel: cada envio para o GitHub atualiza o site sozinho.
 
 ---
 
